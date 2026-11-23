@@ -1,5 +1,5 @@
-# ddangx3
-인생재판소 땅땅땅
+[# ddangx3
+인생재판소 땅땅땅](https://smwu-pbl1.github.io/ddangx3/)
 
 ## 데이터 출처와 한계
 `site/` 판결 엔진의 평가 데이터에 관한 설명입니다.
