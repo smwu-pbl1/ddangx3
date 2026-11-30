@@ -301,7 +301,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-siz
     <div class="pbox" id="qList"></div>
     <div class="pbox" id="apoBox" style="display:none;margin-top:12px">
       <b id="apoTitle">사과문 제출 (AI 심사)</b>
-      <p style="font-size:13px;margin:4px 0 8px;color:var(--muted)">① 잘못 인정 ② 상대가 받은 영향 ③ 다음엔 어떻게 할지 — 변명(“근데”, “너도”)은 감점!</p>
+      <p style="font-size:13px;margin:4px 0 8px;color:var(--muted)">① 무엇을 잘못했나 ② 상대가 받은 영향 ③ 언제·어떻게 할지 구체적 약속 ④ 변명 없음(“근데”, “너도”, “하지만”) — 4항목을 모두 통과해야 해요</p>
       <textarea class="ptext" id="apology" style="min-height:90px"></textarea>
       <div class="row" style="margin-top:8px"><button class="pbtn" id="apoGo">심사 요청</button></div>
       <div id="apoOut" style="margin-top:10px"></div>
@@ -1235,7 +1235,7 @@ function setDocResult(d, r, judgeLabel) {
 }
 function recordVerdict(r) {
   let d = docOf(st.caseNo);
-  if (!d) { d = { id: st.caseNo, mode: st.mode, at: Date.now(), level: 1, history: [], status: 'pending', input: JSON.parse(JSON.stringify(st.input)), llm: !!r.llm, firstJudgeKey: r.judgeKey }; save.docs.unshift(d); save.docs = save.docs.slice(0, 50); setDocResult(d, r); }
+  if (!d) { d = { id: st.caseNo, mode: st.mode, at: Date.now(), level: 1, history: [], status: 'pending', input: JSON.parse(JSON.stringify(st.input)), llm: !!r.llm, firstJudgeKey: r.judgeKey, names: st.mode === 'crim' ? { A: st.input.name } : { A: st.input.A.name, B: st.input.B.name } }; save.docs.unshift(d); save.docs = save.docs.slice(0, 50); setDocResult(d, r); }
   persist(); return d;
 }
 function finalizeDoc(d, waived) {
@@ -1244,10 +1244,15 @@ function finalizeDoc(d, waived) {
   delete d.input; // 확정되면 진술 원문은 지운다
   persist(); onDocFinal(d);
 }
-function onDocFinal(d) { if (d.id === st.caseNo) toast(`판결 확정: ${courtName(d.level)} ${d.result}`); }
+function onDocFinal(d) {
+  d.execDue = d.finalAt + EXEC_DAYS[d.mode === 'crim' ? 'crim' : 'civil'] * DAY; persist();
+  if (d.id === st.caseNo) toast(`판결 확정: ${courtName(d.level)} ${d.result}`);
+}
 function tickDocs() {
   const now = Date.now(); let changed = false;
   save.docs.forEach(d => { if (d.status === 'pending' && now > d.due) { finalizeDoc(d, false); changed = true; } });
+  // 확정 후 집행 기한까지 퀘스트를 다 마치지 않으면 불명예 칭호
+  save.docs.forEach(d => { if (d.status === 'final' && d.execDue && now > d.execDue && !d.closed && !d.dishonored) { d.dishonored = true; save.dishonor = (save.dishonor || 0) + 1; changed = true; toast(`형 미집행: ${d.id} 퀘스트를 기한 안에 마치지 못했어요`); } });
   const before = save.docs.length; save.docs = save.docs.filter(d => !(d.status === 'final' && d.keepUntil < now));
   if (changed || before !== save.docs.length) { persist(); hud(); }
   const on = ($('.screen.on') || {}).id;
@@ -1267,15 +1272,19 @@ function renderDocStatus() {
 function renderDocs() {
   const rows = save.docs.map(d => {
     const mode = d.mode === 'crim' ? '자수' : d.mode === 'solo' ? '혼자' : '같이';
-    const stat = d.status === 'final' ? `확정${d.waived ? '(상소 포기)' : ''}<br><small>보관 ~${new Date(d.keepUntil).toLocaleDateString('ko-KR')}</small>` : `확정 전<br><small>${esc(leftText(d))}</small>`;
+    const qd = d.quests ? d.quests.filter(q => q.done).length : 0;
+    const stat = (d.status === 'final' ? `확정${d.waived ? '(상소 포기)' : ''}<br><small>보관 ~${new Date(d.keepUntil).toLocaleDateString('ko-KR')}</small>` : `확정 전<br><small>${esc(leftText(d))}</small>`)
+      + (d.closed ? '<br><small>CASE CLOSED</small>' : d.dishonored ? '<br><small style="color:var(--red2)">형 미집행</small>' : '');
+    const exec = d.quests && !d.closed ? `<button class="pbtn sm" data-exec="${esc(d.id)}">형 집행 ${qd}/${d.quests.length}</button> ` : '';
     const kind = d.level === 1 ? '항소장' : '상고장';
     const act = d.status === 'final'
-      ? `<button class="pbtn sm ghost" data-keep="${esc(d.id)}">30일 연장</button>`
-      : `${canAppeal(d) ? `<button class="pbtn sm red" data-appeal="${esc(d.id)}">${kind} 제출</button> ` : ''}<button class="pbtn sm ghost" data-waive="${esc(d.id)}">상소 포기</button>`;
+      ? `${exec}<button class="pbtn sm ghost" data-keep="${esc(d.id)}">30일 연장</button>`
+      : `${exec}${canAppeal(d) ? `<button class="pbtn sm red" data-appeal="${esc(d.id)}">${kind} 제출</button> ` : ''}<button class="pbtn sm ghost" data-waive="${esc(d.id)}">상소 포기</button>`;
     return `<tr><td>${esc(d.id)}<br><small>${mode}</small></td><td>${esc(d.crime)}</td><td>${esc(courtName(d.level))}<br><b>${esc(d.result)}</b></td><td>${stat}</td><td>${act}</td></tr>`;
   }).join('');
   $('#docTable').innerHTML = '<tr><th>사건</th><th>죄명</th><th>심급·결과</th><th>상태</th><th></th></tr>' + (rows || '<tr><td colspan="5">판결문이 아직 없어요.</td></tr>');
   $$('[data-appeal]').forEach(b => b.onclick = () => openAppeal(docOf(b.dataset.appeal)));
+  $$('[data-exec]').forEach(b => b.onclick = () => openQuests(docOf(b.dataset.exec)));
   $$('[data-waive]').forEach(b => b.onclick = () => { finalizeDoc(docOf(b.dataset.waive), true); renderDocs(); });
   $$('[data-keep]').forEach(b => b.onclick = () => { const d = docOf(b.dataset.keep); d.keepUntil += KEEP_DAYS * DAY; persist(); renderDocs(); toast('보관 기간을 30일 늘렸어요'); });
   $('#demoTag').style.display = DEMO ? '' : 'none';
@@ -1347,6 +1356,7 @@ function appealDoc(d, o) {
       d.history[d.history.length - 1].result = '상고 기각 → ' + d.result;
     }
   }
+  if (d.quests && d.questFor !== d.result) { delete d.quests; toast('판결이 바뀌어 형 집행 퀘스트를 새로 받아요'); }
   persist();
   st.mode = d.mode; st.input = d.input; st.caseNo = d.id; st.r = r; renderEngine(r);
   sfx.sel(); show('verdict'); slam();
@@ -1387,35 +1397,101 @@ function drawCard(share) {
 }
 function wrap(g, t, x, y, w, lh) { let line = ''; for (const ch of t) { if (g.measureText(line + ch).width > w) { g.fillText(line, x, y); line = ch; y += lh; } else line += ch; } g.fillText(line, x, y); return y + lh; }
 
-// ---------- 퀘스트 (형 집행) ----------
-let quests = [];
-$('#btnExec').onclick = () => { buildQuests(); show('quest'); sfx.ok(); };
-function buildQuests() {
-  const r = st.r; $('#closed').classList.remove('on'); $('#apoBox').style.display = 'none'; $('#apoOut').innerHTML = ''; $('#apology').value = '';
-  quests = r.missions.map(m => {
-    const type = m.type || (m.kind === '사과문' ? 'apology' : m.kind === '배상' ? 'gift' : 'check');
-    const q = Object.assign({ done: false, type, exp: type === 'check' ? 10 : 20 }, m);
+// ---------- 형 집행 퀘스트 (요청 1) ----------
+// 약속(무엇을·언제까지) → 이행 보고(약속 1시간 뒤부터) → 확인. 같이 재판은 상대가, 혼자·자수는 본인이 확인
+const WAIT = DEMO ? 5000 : 3600000;
+const EXEC_DAYS = { civil: 14, crim: 7 };   // 확정 후 집행 기한
+const PROMISE_KINDS = ['교화 미션', '자기 약속', '피해 회복', '감옥 청소', '이행 항목', '공동 미션'];
+const UNTIL = ['오늘 안', '내일까지', '3일 안', '1주일 안'];
+let quests = [], qDoc = null;
+$('#btnExec').onclick = () => { const d = docOf(st.caseNo); if (!d) return; if (!d.quests) buildQuests(d, st.r); openQuests(d); sfx.ok(); };
+function buildQuests(d, r) {
+  const ms = r.missions.slice();
+  // 과실이 큰 쪽의 이행 항목 수: 55~60% 1건, 65~70% 2건, 75~80% 3건, 85~90% 4건
+  if (r.mode !== 'criminal' && r.heavier) {
+    const pH = Math.max(r.ratio.pA, r.ratio.pB), n = Math.min(4, Math.max(1, Math.ceil((pH - 50) / 10)));
+    const side = r.heavier, who = d.names[side];
+    const pool = [`관계 계약 제1조를 1주일 지키기: “${r.clause}”`, '상대가 고른 작은 부탁 1개 들어주기', '같은 상황이 오면 먼저 말 걸고 상황 공유하기', '일주일 뒤 “요즘 괜찮아?” 먼저 물어보기'];
+    let have = ms.filter(m => m.side === side && PROMISE_KINDS.includes(m.kind)).length;
+    for (let k = 0; have < n && k < pool.length; k++, have++) ms.push({ who, side, kind: '이행 항목', text: pool[k] });
+  }
+  d.quests = ms.map(m => {
+    let type = m.type || (m.kind === '사과문' ? 'apology' : m.kind === '배상' ? 'gift' : 'check');
+    if (type === 'check' && PROMISE_KINDS.includes(m.kind)) type = 'promise';
+    const q = Object.assign({ done: false, stage: 0 }, m, { type, exp: type === 'check' ? 10 : 20 });
     if (type === 'gift') q.kind = '배상 (선택)';
     return q;
   });
-  renderQuests();
+  d.kws = ((r.main && r.main.kws) || []).slice(0, 30); d.questFor = d.result; persist();
 }
-const QIC = { check: 'star', apology: 'scroll', gift: 'coin', fine: 'coin', game: 'trash', nag: 'judge', roulette: 'heart' };
+function openQuests(d) {
+  qDoc = d; quests = d.quests; st.caseNo = d.id; st.mode = d.mode;
+  $('#closed').classList.toggle('on', !!d.closed); $('#apoBox').style.display = 'none'; $('#apoOut').innerHTML = ''; $('#apology').value = '';
+  renderQuests(); show('quest');
+}
+const confirmer = q => qDoc.mode !== 'duo' ? null : q.side === 'A' ? qDoc.names.B : q.side === 'B' ? qDoc.names.A : '두 사람';
+function promiseUI(q, i) {
+  if (q.done) return `<div style="font-size:13px;color:var(--muted)">약속 “${esc(q.what)}” (${esc(q.until)}) · 보고 “${esc(q.report)}” · ${esc(q.confirmedBy)} 확인</div>`;
+  if (q.stage === 0) return `<div class="row" style="margin-top:6px;gap:6px"><input class="pinput" style="flex:1;min-width:180px;font-size:13px;padding:6px 8px" data-pw="${i}" value="${esc(q.text)}" aria-label="무엇을"><select class="pinput" style="width:auto;font-size:13px;padding:6px 8px" data-pu="${i}" aria-label="언제까지">${UNTIL.map(u => `<option>${u}</option>`).join('')}</select><button class="pbtn sm" data-pq="${i}" data-act="promise">약속 등록</button></div>`;
+  if (q.stage === 1) {
+    const ready = Date.now() >= q.at + WAIT;
+    return `<div style="font-size:13px;margin-top:4px">약속: “${esc(q.what)}” · ${esc(q.until)}</div>` + (ready
+      ? `<div class="row" style="margin-top:6px;gap:6px"><label style="font-size:13px"><input type="checkbox" data-pc="${i}"> 약속한 행동을 했어요</label><input class="pinput" style="flex:1;min-width:160px;font-size:13px;padding:6px 8px" data-pr="${i}" placeholder="언제·어떻게 했는지 한 줄"><button class="pbtn sm" data-pq="${i}" data-act="report">이행 보고</button></div>`
+      : `<div style="font-size:12px;color:var(--muted)">이행 보고는 <b data-cd="${i}">${waitText(q)}</b>부터 할 수 있어요${DEMO ? ' (시연 모드: 1시간 = 5초)' : ''}</div>`);
+  }
+  const c = confirmer(q);
+  if (c && q.confirming) return `<div style="font-size:13px;margin-top:4px">보고: “${esc(q.report)}”</div><div class="row" style="margin-top:6px"><span style="font-size:13px">${esc(c)}님이 이 기기에서 직접 눌러 주세요 →</span><button class="pbtn sm mint" data-pq="${i}" data-act="confirm2">네, ${esc(c)}이(가) 확인했어요</button></div>`;
+  return `<div style="font-size:13px;margin-top:4px">보고: “${esc(q.report)}”</div><div class="row" style="margin-top:6px">` + (c
+    ? `<button class="pbtn sm mint" data-pq="${i}" data-act="confirm">${esc(c)} 확인 요청</button>`
+    : `<label style="font-size:13px"><input type="checkbox" data-po="${i}"> 양심을 걸고 사실이에요</label><button class="pbtn sm mint" data-pq="${i}" data-act="confirm2">본인 확인</button>`) + `</div>`;
+}
+const waitText = q => { const left = q.at + WAIT - Date.now(); return DEMO ? `${Math.max(0, Math.ceil(left / 1000))}초 뒤` : new Date(q.at + WAIT).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }); };
+const QIC = { check: 'star', promise: 'star', apology: 'scroll', gift: 'coin', fine: 'coin', game: 'trash', nag: 'judge', roulette: 'heart' };
 function renderQuests() {
-  const done = quests.filter(q => q.done).length; $('#qProg').textContent = `${done} / ${quests.length}`;
-  $('#qList').innerHTML = quests.map((q, i) => {
-    const btn = q.done ? '' : q.type === 'apology' ? `<button class="pbtn sm" data-q="${i}">작성하기</button>` : q.type === 'fine' ? `<button class="pbtn sm" data-q="${i}">코인 ${q.coins}개 납부</button>`
+  const d = qDoc, done = quests.filter(q => q.done).length; $('#qProg').textContent = `${done} / ${quests.length}`;
+  const head = !d ? '' : d.status === 'pending' ? `<p class="note" style="margin:0 0 8px">판결이 아직 확정 전이에요 (${esc(leftText(d))}). 항소해서 판결이 바뀌면 퀘스트를 새로 받아요.</p>`
+    : (!d.closed && d.execDue ? `<p class="note" style="margin:0 0 8px">집행 기한: ${DEMO ? Math.max(0, Math.ceil((d.execDue - Date.now()) / 1000)) + '초 남음 (시연 모드)' : new Date(d.execDue).toLocaleDateString('ko-KR') + ' 24:00까지'}. 그때까지 다 마치지 않으면 ‘형 미집행’ 칭호가 붙어요.</p>` : '');
+  $('#qList').innerHTML = head + quests.map((q, i) => {
+    const btn = q.done || q.type === 'promise' ? '' : q.type === 'apology' ? `<button class="pbtn sm" data-q="${i}">작성하기</button>` : q.type === 'fine' ? `<button class="pbtn sm" data-q="${i}">코인 ${q.coins}개 납부</button>`
       : q.type === 'game' ? `<button class="pbtn sm mint" data-q="${i}">미니게임</button>` : q.type === 'nag' ? `<button class="pbtn sm" data-q="${i}">잔소리 듣기</button>`
       : q.type === 'roulette' ? `<button class="pbtn sm red" data-q="${i}">룰렛 돌리기</button>` : q.type === 'gift' ? `<button class="pbtn sm" data-q="${i}">직접 결제해 보내기 (모의)</button> <button class="pbtn sm ghost" data-q="${i}" data-skip="1">배상 없이 넘어가기</button>` : `<button class="pbtn sm" data-q="${i}">완료!</button>`;
-    return `<div class="quest ${q.done ? 'done' : ''}"><div class="ic">${QIC[q.type] === 'judge' ? X.svg('judge', 2) : X.svg(QIC[q.type] || 'star', 3.5)}</div><div class="bd"><div class="k">${q.who ? esc(q.who) + ' · ' : ''}${esc(q.kind)}</div><div style="font-size:14px">${esc(q.text)}</div><div class="rw">보상 EXP +${q.exp}</div></div><div>${btn}</div></div>`;
+    const step = q.type === 'promise' && !q.done ? ` <span class="tag" style="background:var(--panel2)">${['① 약속', '② 이행 보고', '③ 확인'][q.stage]}</span>` : '';
+    return `<div class="quest ${q.done ? 'done' : ''}"><div class="ic">${QIC[q.type] === 'judge' ? X.svg('judge', 2) : X.svg(QIC[q.type] || 'star', 3.5)}</div><div class="bd"><div class="k">${q.who ? esc(q.who) + ' · ' : ''}${esc(q.kind)}${step}</div><div style="font-size:14px">${esc(q.text)}</div>${q.type === 'promise' ? promiseUI(q, i) : ''}<div class="rw">보상 EXP +${q.exp}</div></div><div>${btn}</div></div>`;
   }).join('');
   $$('[data-q]').forEach(b => b.onclick = () => doQuest(+b.dataset.q, !!b.dataset.skip));
+  $$('[data-pq]').forEach(b => b.onclick = () => promiseAct(+b.dataset.pq, b.dataset.act));
+  persist();
   if (quests.length && quests.every(q => q.done)) closeCase();
 }
+function promiseAct(i, act) {
+  const q = quests[i], v = sel => { const e = $(sel); return e ? e.value.trim() : ''; };
+  if (act === 'promise') {
+    const w = v(`[data-pw="${i}"]`); if (w.length < 4) { toast('무엇을 할지 적어 주세요'); return; }
+    Object.assign(q, { what: w, until: v(`[data-pu="${i}"]`), at: Date.now(), stage: 1 }); sfx.sel(); toast(`약속 등록! ${DEMO ? '5초' : '1시간'} 뒤부터 이행 보고를 할 수 있어요`);
+  } else if (act === 'report') {
+    if (Date.now() < q.at + WAIT) return;
+    if (!$(`[data-pc="${i}"]`).checked) { toast('약속한 행동을 했는지 체크해 주세요'); return; }
+    const rp = v(`[data-pr="${i}"]`); if (rp.length < 5) { toast('언제·어떻게 했는지 한 줄 적어 주세요'); return; }
+    Object.assign(q, { report: maskPII(rp).text, stage: 2 }); sfx.sel();
+  } else if (act === 'confirm') { q.confirming = true; }
+  else if (act === 'confirm2') {
+    const c = confirmer(q);
+    if (!c && !$(`[data-po="${i}"]`).checked) { toast('양심 서약에 체크해 주세요'); return; }
+    q.confirmedBy = c || '본인'; clear(i); return;
+  }
+  renderQuests();
+}
+// 이행 보고 대기 중인 약속: 카운트다운만 갱신하고, 시간이 되면 다시 그린다 (입력 중인 칸을 지우지 않게)
+setInterval(() => {
+  if (($('.screen.on') || {}).id !== 'quest') return;
+  let redraw = false;
+  quests.forEach((q, i) => { if (q.type === 'promise' && q.stage === 1 && !q.done) { if (Date.now() >= q.at + WAIT && !q.ready) { q.ready = true; redraw = true; } else { const e = $(`[data-cd="${i}"]`); if (e) e.textContent = waitText(q); } } });
+  if (redraw) renderQuests();
+}, 1000);
 function clear(i) { if (quests[i].done) return; quests[i].done = true; sfx.ok(); gain(quests[i].exp, 2, quests[i].kind + ' 클리어'); renderQuests(); }
 function doQuest(i, skip) {
   const q = quests[i];
-  if (q.type === 'apology') { $('#apoBox').style.display = ''; $('#apoTitle').textContent = (st.mode === 'crim' ? '반성문' : '사과문') + ' 제출 (AI 심사)'; $('#apoBox').dataset.i = i; $('#apology').focus(); return; }
+  if (q.type === 'apology') { $('#apoBox').style.display = ''; $('#apoTitle').textContent = (qDoc.mode === 'crim' ? '반성문' : '사과문') + ' 제출 (4항목 심사)'; $('#apoBox').dataset.i = i; $('#apology').focus(); return; }
   if (q.type === 'fine') { const pay = Math.min(save.coins, q.coins); save.coins -= pay; persist(); hud(); sfx.coin(); toast(`양심 코인 ${pay}개 납부${pay < q.coins ? ' (부족분은 분할 납부)' : ''}`); clear(i); return; }
   if (q.type === 'game') { openGame(i); return; }
   if (q.type === 'nag') { openNag(i); return; }
@@ -1424,19 +1500,39 @@ function doQuest(i, skip) {
   if (q.type === 'gift') { if (skip) { q.kind = '배상 (선택 · 넘어감)'; q.exp = 10; toast('배상 없이도 사건을 종결할 수 있어요'); } else toast('실서비스에서는 직접 결제하면 제휴 쿠폰이 바로 발송돼요 (지금은 모의, 충전금 없음)'); }
   clear(i);
 }
+// 사과문·반성문 4항목 심사 (규칙). 글자 수만 채워서는 통과하지 못한다
+function reviewStrict(t, kws) {
+  const has = l => l.some(k => t.includes(k));
+  const c1 = has(['미안', '잘못', '죄송', '내 탓', '인정', '반성', '후회']) && (has(kws || []) || /했던|했어|했다|안 했|안 한|못 했|못 한|늦|까먹|잊|깜빡|미뤘|미룬/.test(t));
+  const c2 = has(['서운', '속상', '힘들', '기다', '불편', '화났', '화가', '실망', '걱정', '상처', '답답', '민망', '피곤', '부담']);
+  const c3 = has(['앞으로', '다음부터', '다음엔', '이제부터', '약속', '하겠', '할게']) && /\d|매일|매주|전에|까지|바로|먼저|미리|직접|하루|이틀|주말|아침|저녁|밤|일주일/.test(t);
+  const ex = ['근데', '그래도', '어쩔 수', '원래', '너도', '하지만', '그치만'].reduce((s, k) => s + t.split(k).length - 1, 0);
+  const c4 = ex === 0, pass = t.replace(/\s/g, '').length >= 20 && c1 && c2 && c3 && c4;
+  return { c1, c2, c3, c4, ex, score: [c1, c2, c3, c4].filter(Boolean).length * 25, pass,
+    comment: pass ? '4항목 모두 통과. 형 집행을 인정합니다.'
+      : !c1 ? '무엇을 잘못했는지 구체적으로 인정하는 문장이 없어요.'
+      : !c2 ? '상대가 어떤 마음이었을지(영향)를 한 문장 적어 주세요.'
+      : !c3 ? '다음엔 언제·어떻게 할지 구체적인 약속이 빠졌어요 (예: “마감 3일 전까지”).'
+      : !c4 ? '변명(“근데”, “너도”, “하지만” 등)을 빼고 다시 써 주세요.'
+      : '조금 더 자세히 써 주세요 (20자 이상).' };
+}
 $('#apoGo').onclick = () => {
-  const v = E.reviewApology($('#apology').value), mk = b => b ? '<b style="color:var(--mint2)">✔</b>' : '<b style="color:var(--red2)">✘</b>';
+  const v = reviewStrict($('#apology').value, qDoc && qDoc.kws), mk = b => b ? '<b style="color:var(--mint2)">✔</b>' : '<b style="color:var(--red2)">✘</b>';
   $('#apoOut').innerHTML = `<div class="hpbar" style="margin-bottom:8px"><i style="width:${v.score}%;background:${v.pass ? 'var(--mint)' : 'var(--red)'}"></i></div>
-    ${mk(v.c1)} 잘못 인정 &nbsp; ${mk(v.c2)} 상대가 받은 영향 &nbsp; ${mk(v.c3)} 재발 방지 &nbsp; 변명 ${v.ex}회<br><b>${v.score}점 · ${v.pass ? '통과!' : '재작성 명령'}</b> — ${esc(v.comment)}`;
-  if (v.pass) { const i = +$('#apoBox').dataset.i; if (v.score === 100) save.perfectApology = (save.perfectApology || 0) + 1; clear(i); $('#apoBox').style.display = 'none'; } else sfx.bad();
+    ${mk(v.c1)} 무엇을 잘못했나 &nbsp; ${mk(v.c2)} 상대가 받은 영향 &nbsp; ${mk(v.c3)} 구체적 약속 &nbsp; ${mk(v.c4)} 변명 없음<br><b>${v.pass ? '통과!' : '재작성 명령'}</b> — ${esc(v.comment)}`;
+  if (v.pass) { const i = +$('#apoBox').dataset.i; save.perfectApology = (save.perfectApology || 0) + 1; clear(i); $('#apoBox').style.display = 'none'; } else sfx.bad();
 };
 function closeCase() {
-  if ($('#closed').classList.contains('on')) return; $('#closed').classList.add('on'); sfx.fan();
-  const r = st.r; const rec = { date: new Date().toLocaleDateString('ko-KR'), mode: st.mode, crime: r.crime, result: r.mode === 'criminal' ? r.tier.name : `${r.ratio.pA}:${r.ratio.pB}`, guilty: r.mode === 'criminal' ? r.guilty : null, closed: true };
-  save.cases.unshift(rec); save.cases = save.cases.slice(0, 50); persist(); gain(30, 10, 'CASE CLOSED');
+  if ($('#closed').classList.contains('on') || !qDoc) return; $('#closed').classList.add('on'); sfx.fan();
+  if (qDoc.closed) return;
+  const d = qDoc; d.closed = true; d.closedAt = Date.now();
+  save.cases.unshift({ date: new Date().toLocaleDateString('ko-KR'), mode: d.mode, crime: d.crime, result: d.result, guilty: d.guilty, closed: true });
+  save.cases = save.cases.slice(0, 50); persist(); gain(30, 10, 'CASE CLOSED');
 }
 $('#qNew').onclick = () => show('select');
 $('#qRecord').onclick = () => openRecord();
+// 앱을 열 때 남은 형 집행 퀘스트 알림 (이행 점검)
+setTimeout(() => { const n = save.docs.filter(d => d.quests && !d.closed && !d.dishonored).length; if (n) toast(`형 집행 퀘스트가 남은 사건이 ${n}건 있어요 (기록부)`); }, 1500);
 
 // 미니게임: 쓰레기 줍기
 let gTimer = null, gIdx = -1;
@@ -1473,7 +1569,8 @@ const BADGES = [
   { id: 'habit', nm: '상습범', ic: 'trash', ok: s => { const m = {}; s.cases.filter(c => c.mode === 'crim').forEach(c => m[c.crime] = (m[c.crime] || 0) + 1); return Object.values(m).some(v => v >= 2); } },
   { id: 'peace', nm: '화해 장인', ic: 'coin', ok: s => s.cases.filter(c => c.mode !== 'crim' && c.closed).length >= 3 },
   { id: 'confess', nm: '자수의 아이콘', ic: 'scroll', ok: s => s.cases.filter(c => c.mode === 'crim').length >= 3 },
-  { id: 'apology', nm: '반성문 장인', ic: 'star', ok: s => (s.perfectApology || 0) >= 1 }
+  { id: 'apology', nm: '반성문 장인', ic: 'star', ok: s => (s.perfectApology || 0) >= 1 },
+  { id: 'fugitive', nm: '형 미집행', ic: 'trash', ok: s => (s.dishonor || 0) >= 1 }
 ];
 function openRecord() {
   const s = save, crim = s.cases.filter(c => c.mode === 'crim');
