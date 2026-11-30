@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>인생재판소 — 서비스 소개서</title>
-<meta name="description" content="인생재판소 상품·서비스 소개 픽셀 슬라이드 (PBLⅠ 10주차 초안 v0.2)">
+<meta name="description" content="인생재판소 상품·서비스 소개 픽셀 슬라이드 (PBLⅠ 12주차 v0.3)">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 /* 인생재판소 픽셀 게임 공통 스타일 */
@@ -150,16 +150,16 @@ ul.clean{margin:0;padding-left:24px;font-size:20px;line-height:1.75}
 <section class="s">
   <span class="ey">06 · 핵심 기술</span><h2>판결 엔진 파이프라인</h2>
   <div class="pipe">
-    <div class="pbox"><b>① 안전 필터</b>위험 신호 → 재판 중단, 기관 안내</div>
-    <div class="pbox"><b>② 쟁점 추출</b>쟁점 사전 11종 → 죄명</div>
+    <div class="pbox"><b>① 안전·법적분쟁 차단</b>위험·금전·법적 분쟁 → 재판 중단, 기관 안내</div>
+    <div class="pbox"><b>② 쟁점·마스킹</b>개인정보 ●●● 가림, 쟁점 사전 11종 → 죄명</div>
     <div class="pbox"><b>③ 특징 점수</b>행위 · 사정 · 태도 신호</div>
     <div class="pbox"><b>④ 판정</b>민사 과실 비율 / 형사 혐의 점수</div>
-    <div class="pbox"><b>⑤ 공정성 점검</b>순서 교체 · 길이 보정 · 한쪽 진술</div>
+    <div class="pbox"><b>⑤ 공정성 점검</b>순서 교체(10%p↑ 차이 시 경고) · 길이 보정 · 한쪽 진술</div>
     <div class="pbox"><b>⑥ 처방</b>형량 → 퀘스트</div>
   </div>
   <div class="g2" style="margin-top:22px">
-    <div class="pbox dark"><h3 style="color:var(--gold)">멀티에이전트 (LLM 모드)</h3><p>판사 · 검사/변호인 역할 분리. 민사는 진술 순서를 바꿔 두 번 판정 후 평균.</p></div>
-    <div class="pbox dark"><h3 style="color:var(--gold)">설명 가능한 판결</h3><p>“엔진 보기”로 단계별 계산 공개. LLM은 대사, 형량은 규칙 엔진이 설명.</p></div>
+    <div class="pbox dark"><h3 style="color:var(--gold)">멀티에이전트 (정식 재판)</h3><p>판사 · 검사/변호인 역할 분리. 민사는 진술 순서를 바꿔 두 번 판정 후 평균. 진술 속 지시문은 데이터로만 취급.</p></div>
+    <div class="pbox dark"><h3 style="color:var(--gold)">설명 가능한 판결</h3><p>“엔진 보기”로 단계별 계산 공개. 판결문·카드에 ‘AI 생성’ 표시. 무료 약식 재판은 규칙 엔진만으로 원가 ≈ 0.</p></div>
   </div>
 </section>
 
@@ -186,17 +186,18 @@ ul.clean{margin:0;padding-left:24px;font-size:20px;line-height:1.75}
 </section>
 
 <section class="s light">
-  <span class="ey">09 · BUSINESS MODEL</span><h2>세 갈래 수익</h2>
-  <div class="g3">
-    <div class="pbox"><h3>구독 · 재판소 패스</h3><p>월 3,900원: 무제한·항소심·관계 리포트·칭호 도감</p></div>
-    <div class="pbox"><h3>배상 커머스</h3><p>판결의 ‘배상’을 기프티콘 결제로 집행, 수수료</p></div>
-    <div class="pbox"><h3>B2B 하우스·캠퍼스</h3><p>쉐어하우스·기숙사·팀플 수업 규칙 법정</p></div>
+  <span class="ey">09 · BUSINESS MODEL v0.3</span><h2>무료로 끝까지, <em>진지할 때만 결제</em></h2>
+  <div class="g4">
+    <div class="pbox"><h3>약식 재판 0원</h3><p>월 3건 · 판결 카드 · 퀘스트 전부<br>원가 약 9원/건</p></div>
+    <div class="pbox"><h3>정식 재판권 990원</h3><p>상위 모델 판사 · 상세 근거 · 항소 1회<br>5건 묶음 3,900원</p></div>
+    <div class="pbox"><h3>페어 패스 월 4,900원</h3><p>두 사람 공동 · 정식 재판 무제한(월 20건)<br>연 39,000원</p></div>
+    <div class="pbox"><h3>하우스·캠퍼스</h3><p>연 150만 원~ (≤300명)<br>첫 학기 무료 파일럿</p></div>
   </div>
-  <table style="margin-top:18px;font-size:15px"><thead><tr><th>1년차 매출 가설</th><th>계산</th><th>연간</th></tr></thead><tbody>
-    <tr><td>구독</td><td>MAU 3만 × 전환 4% × 3,900원 × 12</td><td>약 5,600만 원</td></tr>
-    <tr><td>배상 커머스</td><td>월 2만 건 × 배상 40% × 결제 25% × 5,000원 × 8% × 12</td><td>약 960만 원</td></tr>
-    <tr><td>B2B</td><td>10곳 × 월 10만 원 × 12</td><td>약 1,200만 원</td></tr></tbody></table>
-  <p class="src" style="margin-top:8px">모든 수치는 검증 전 가설</p>
+  <table style="margin-top:16px;font-size:15px"><thead><tr><th>1년차 말 월간 시나리오</th><th>MAU</th><th>유료</th><th>월 매출</th><th>운영비 후</th></tr></thead><tbody>
+    <tr><td>보수</td><td>3,000</td><td>2%</td><td>26만</td><td>−44만</td></tr>
+    <tr class="us"><td>기본</td><td>10,000</td><td>3.5%</td><td>139만</td><td>+47만</td></tr>
+    <tr><td>낙관</td><td>30,000</td><td>5%</td><td>573만</td><td>+414만</td></tr></tbody></table>
+  <p class="src" style="margin-top:8px">1년차 매출 가설 약 1,200만 원(B2C 약 800만 + B2B 파일럿 약 400만, 10주차 7,800만 원에서 하향) · 배상은 패자 직접 결제 → 제휴 쿠폰 발송, 충전금 없음 · 모든 수치는 2026.11.23 기준 검증 전 가설</p>
 </section>
 
 <section class="s">
@@ -208,22 +209,22 @@ ul.clean{margin:0;padding-left:24px;font-size:20px;line-height:1.75}
     <div class="pbox dark"><span class="num">4</span><h3 style="color:#fff">B가 다음 사건</h3><p>이번엔 B가 신청인</p></div>
   </div>
   <p style="margin-top:26px;color:#cfc8ea">혼자 모드(사연 접수 · 자수하기)는 <em>매일 플레이</em>할 이유, 같이 재판은 <em>초대</em>의 이유.</p>
-  <p style="color:#cfc8ea">핵심 지표: 쌍방 참여율 · 사건 종결률 · 7일 재방문 · 판결 카드 공유율</p>
+  <p style="color:#cfc8ea">핵심 지표: 반론 링크 수락률 40%+ · CASE CLOSED 완료율 60%+ · 7일 재방문 25%+ · 유료 전환 3.5%(가정)</p>
 </section>
 
 <section class="s light">
-  <span class="ey">11 · ROADMAP</span><h2>10주차 → 15주차 발표</h2>
+  <span class="ey">11 · ROADMAP</span><h2>12주차 v0.3 → 15주차 발표</h2>
   <div class="tl">
-    <div class="pbox now"><b>10주차</b>계획서 · 픽셀 프로토타입(3모드) · 랜딩 · 배포</div>
+    <div class="pbox"><b>10주차</b>계획서 · 픽셀 프로토타입(3모드) · 랜딩 · 배포</div>
     <div class="pbox"><b>11주차</b>LLM 연결, 서버 함수로 키 보호</div>
-    <div class="pbox"><b>12주차</b>반론 링크 DB, 판결 카드, 인터뷰 5명</div>
+    <div class="pbox now"><b>12주차</b>v0.3: 4관점 보완 · 법률 점검 · 수익구조 개편, 앱에 차단·고지·마스킹 반영</div>
     <div class="pbox"><b>13주차</b>퀘스트 고도화, 기록부 동기화</div>
     <div class="pbox"><b>14주차</b>사용자 테스트 5~10쌍, 지표 측정</div>
     <div class="pbox"><b>15주차</b>최종 발표 · 데모</div>
   </div>
   <div class="g2" style="margin-top:20px">
     <div class="pbox"><h3>공공데이터 활용</h3><p>국가데이터처(KOSIS) 사회조사·1인 가구 통계, 공공데이터포털 층간소음 상담 현황</p></div>
-    <div class="pbox"><h3>리스크와 대응</h3><p>심각한 갈등 → 안전 필터 / AI 편향 → 공정성 점검 공개 / 프라이버시 → 당사자만 열람</p></div>
+    <div class="pbox"><h3>리스크와 대응</h3><p>위험·금전·법적 분쟁 → 재판 미개시, 기관 안내(변호사법) / AI 편향 → 공정성 점검 공개 / 프라이버시 → 마스킹·당사자만 열람·30일 파기 / AI 생성 표시(AI 기본법)</p></div>
   </div>
 </section>
 
