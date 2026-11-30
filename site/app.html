@@ -1338,7 +1338,9 @@ function buildQuests() {
   const r = st.r; $('#closed').classList.remove('on'); $('#apoBox').style.display = 'none'; $('#apoOut').innerHTML = ''; $('#apology').value = '';
   quests = r.missions.map(m => {
     const type = m.type || (m.kind === '사과문' ? 'apology' : m.kind === '배상' ? 'gift' : 'check');
-    return Object.assign({ done: false, type, exp: type === 'check' ? 10 : 20 }, m);
+    const q = Object.assign({ done: false, type, exp: type === 'check' ? 10 : 20 }, m);
+    if (type === 'gift') q.kind = '배상 (선택)';
+    return q;
   });
   renderQuests();
 }
@@ -1348,21 +1350,22 @@ function renderQuests() {
   $('#qList').innerHTML = quests.map((q, i) => {
     const btn = q.done ? '' : q.type === 'apology' ? `<button class="pbtn sm" data-q="${i}">작성하기</button>` : q.type === 'fine' ? `<button class="pbtn sm" data-q="${i}">코인 ${q.coins}개 납부</button>`
       : q.type === 'game' ? `<button class="pbtn sm mint" data-q="${i}">미니게임</button>` : q.type === 'nag' ? `<button class="pbtn sm" data-q="${i}">잔소리 듣기</button>`
-      : q.type === 'roulette' ? `<button class="pbtn sm red" data-q="${i}">룰렛 돌리기</button>` : q.type === 'gift' ? `<button class="pbtn sm" data-q="${i}">기프티콘 보내기 (모의)</button>` : `<button class="pbtn sm" data-q="${i}">완료!</button>`;
+      : q.type === 'roulette' ? `<button class="pbtn sm red" data-q="${i}">룰렛 돌리기</button>` : q.type === 'gift' ? `<button class="pbtn sm" data-q="${i}">직접 결제해 보내기 (모의)</button> <button class="pbtn sm ghost" data-q="${i}" data-skip="1">배상 없이 넘어가기</button>` : `<button class="pbtn sm" data-q="${i}">완료!</button>`;
     return `<div class="quest ${q.done ? 'done' : ''}"><div class="ic">${QIC[q.type] === 'judge' ? X.svg('judge', 2) : X.svg(QIC[q.type] || 'star', 3.5)}</div><div class="bd"><div class="k">${q.who ? esc(q.who) + ' · ' : ''}${esc(q.kind)}</div><div style="font-size:14px">${esc(q.text)}</div><div class="rw">보상 EXP +${q.exp}</div></div><div>${btn}</div></div>`;
   }).join('');
-  $$('[data-q]').forEach(b => b.onclick = () => doQuest(+b.dataset.q));
+  $$('[data-q]').forEach(b => b.onclick = () => doQuest(+b.dataset.q, !!b.dataset.skip));
   if (quests.length && quests.every(q => q.done)) closeCase();
 }
 function clear(i) { if (quests[i].done) return; quests[i].done = true; sfx.ok(); gain(quests[i].exp, 2, quests[i].kind + ' 클리어'); renderQuests(); }
-function doQuest(i) {
+function doQuest(i, skip) {
   const q = quests[i];
   if (q.type === 'apology') { $('#apoBox').style.display = ''; $('#apoTitle').textContent = (st.mode === 'crim' ? '반성문' : '사과문') + ' 제출 (AI 심사)'; $('#apoBox').dataset.i = i; $('#apology').focus(); return; }
   if (q.type === 'fine') { const pay = Math.min(save.coins, q.coins); save.coins -= pay; persist(); hud(); sfx.coin(); toast(`양심 코인 ${pay}개 납부${pay < q.coins ? ' (부족분은 분할 납부)' : ''}`); clear(i); return; }
   if (q.type === 'game') { openGame(i); return; }
   if (q.type === 'nag') { openNag(i); return; }
   if (q.type === 'roulette') { openRoul(i); return; }
-  if (q.type === 'gift') { toast('기프티콘 결제는 실서비스에서 연동돼요 (지금은 모의)'); }
+  // v0.3: 배상은 선택. 패자가 직접 결제 → 제휴 쿠폰 발송, 인생재판소는 돈을 맡지 않는다
+  if (q.type === 'gift') { if (skip) { q.kind = '배상 (선택 · 넘어감)'; q.exp = 10; toast('배상 없이도 사건을 종결할 수 있어요'); } else toast('실서비스에서는 직접 결제하면 제휴 쿠폰이 바로 발송돼요 (지금은 모의, 충전금 없음)'); }
   clear(i);
 }
 $('#apoGo').onclick = () => {
