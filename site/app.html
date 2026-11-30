@@ -184,6 +184,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-siz
     <span class="stat" title="재판 기록"><span id="hudCaseIc"></span><b id="hudCase">0</b>건</span>
     <span class="sp"></span>
     <span class="btns">
+      <button class="pbtn sm dark" id="btnLawyer">내 변호사</button>
       <button class="pbtn sm dark" id="btnRecord">기록부</button>
       <button class="pbtn sm dark" id="btnEngine">엔진</button>
       <button class="pbtn sm dark" id="btnMode">약식 재판</button>
@@ -310,13 +311,32 @@ footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-siz
     <div class="row" style="margin-top:12px;justify-content:center"><button class="pbtn ghost" id="qRecord">기록부 보기</button><button class="pbtn" id="qNew">새 사건 ▶</button></div>
   </section>
 
+  <!-- 내 변호사 -->
+  <section class="screen" id="lawyer">
+    <div class="sectitle">내 변호사</div>
+    <div class="pbox">
+      <div class="row" style="gap:18px;align-items:flex-start">
+        <div style="text-align:center;min-width:120px"><div id="lwPreview"></div><b id="lwName" style="display:block;margin-top:4px"></b><span style="font-size:12px;color:var(--muted)" id="lwStats"></span></div>
+        <div style="flex:1;min-width:240px">
+          <label class="sm">외형 (10종 · 능력치 차이 없음)</label><div class="row" id="lwRoster" style="gap:6px;margin:4px 0 10px"></div>
+          <label class="sm">정장</label><div class="row" id="lwSuits" style="gap:6px;margin:4px 0 10px"></div>
+          <label class="sm">별명</label><input class="pinput" id="lwNick" maxlength="6" placeholder="비우면 기본 이름" style="max-width:220px">
+        </div>
+      </div>
+      <h4 style="margin:14px 0 4px">변호 스타일</h4>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 8px">스타일은 내 쪽 변호사가 <b>어떻게 말하는지</b>만 바꿔요. 판결 점수(과실 비율·형량)에는 영향이 없어요. 기록 보관소에서 사건별 피드백을 남기면 조금씩 바뀌어요.</p>
+      <div id="lwStyle"></div>
+      <div class="row" style="margin-top:12px;justify-content:space-between"><button class="pbtn ghost" id="lwArchive">기록 보관소로 ▶</button><button class="pbtn" id="lwBack">메뉴로 ▶</button></div>
+    </div>
+  </section>
+
   <!-- 기록부 -->
   <section class="screen" id="record">
     <div class="sectitle">재판 기록부</div>
     <div class="pbox">
       <div class="row" id="recStats" style="gap:18px;font-weight:700"></div>
       <h4 style="margin:14px 0 6px">칭호</h4><div class="badges" id="recBadges"></div>
-      <h4 style="margin:14px 0 6px">판결문 기록 <span class="tag" id="demoTag" style="display:none;background:var(--orange)">시연 모드 · 하루 = 5초</span></h4>
+      <h4 style="margin:14px 0 6px">판결문 기록 · 기록 보관소 <span class="tag" id="demoTag" style="display:none;background:var(--orange)">시연 모드 · 하루 = 5초</span></h4>
       <p style="font-size:12px;color:var(--muted);margin:0 0 6px">확정 전 판결은 기한 안에 불복장을 낼 수 있어요. 기한은 같이·혼자 재판 14일, 자수 7일이고 선고일은 세지 않아요. 기한을 하루라도 넘기면 그대로 확정되고, 진술은 확정과 함께 지워져요. 확정된 기록은 30일 뒤 자동 삭제돼요.</p>
       <div style="overflow-x:auto"><table class="rec" id="docTable"></table></div>
       <h4 style="margin:14px 0 6px">종결된 사건</h4><div style="overflow-x:auto"><table class="rec" id="recTable"></table></div>
@@ -368,6 +388,14 @@ footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-siz
   <p style="font-size:13px;margin:6px 0" id="apDesc"></p>
   <div id="apBody"></div>
   <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="pbtn ghost" data-close>취소</button><button class="pbtn red" id="apGo">제출</button></div>
+</div></div>
+<div class="modal" id="mFb"><div class="pbox">
+  <b id="fbTitle">내 변호사 피드백</b>
+  <p style="font-size:12px;color:var(--muted);margin:4px 0 8px">대사마다 느낌을 골라 주세요. 🔥과함·🧊소극적은 표현 강도, ⚔️싸움 부추김은 화해 지향, 🎯핀트 다름은 초점에 반영돼요. 판결 점수는 바뀌지 않아요.</p>
+  <div id="fbLines"></div>
+  <div id="fbWant" style="display:none;margin-top:8px"></div>
+  <label class="sm" style="display:block;margin-top:8px">자유 의견 (선택)</label><input class="pinput" id="fbNote" maxlength="80">
+  <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="pbtn ghost" data-close>취소</button><button class="pbtn" id="fbGo">피드백 보내기</button></div>
 </div></div>
 <div class="obj" id="objFx" style="display:none"><div class="bub">이의 있음!</div></div>
 <div class="toast pbox" id="toast"></div>
@@ -1045,6 +1073,7 @@ async function runTrial(judgeKey) {
     try { r = await llmTrial(r); } catch (e) { r.llmError = String(e.message || e); }
     $('#btnStart').disabled = false; $('#btnStart').textContent = '개정! 재판 시작 ▶';
   }
+  r.script = styleScript(r.script, myRole());
   st.r = r; if (!st.first) st.first = r; renderEngine(r);
   setupCourt(); show('court'); st.idx = 0; $('#btnVerdict').style.display = 'none'; $('#btnNext').disabled = false; advance();
 }
@@ -1059,13 +1088,13 @@ function showBlock(r) {
 
 // ---------- 법정 ----------
 const ROLE = () => st.mode === 'crim'
-  ? { J: { id: 'cJ', nm: '부엉 판사', spr: 'judge' }, P: { id: 'cL', nm: '냥 검사', spr: 'cat' }, D: { id: 'cR', nm: '멍 변호사', spr: 'dog' }, U: { id: 'cD', nm: st.input.name + ' (피고인)' } }
-  : { J: { id: 'cJ', nm: '부엉 판사', spr: 'judge' }, A: { id: 'cL', nm: st.input.A.name + ' 측 변호인', spr: 'dog' }, B: { id: 'cR', nm: st.input.B.name + ' 측 변호인', spr: 'cat' }, U: { id: 'cPA', nm: '이의' } };
+  ? { J: { id: 'cJ', nm: '부엉 판사', spr: 'judge' }, P: { id: 'cL', nm: '냥 검사', spr: 'cat' }, D: Object.assign({ id: 'cR' }, (m => ({ nm: m.name, spr: m.spr, pal: m.pal }))(myLawyer())), U: { id: 'cD', nm: st.input.name + ' (피고인)' } }
+  : { J: { id: 'cJ', nm: '부엉 판사', spr: 'judge' }, A: Object.assign({ id: 'cL' }, (m => ({ nm: m.name + ' (' + st.input.A.name + ' 측)', spr: m.spr, pal: m.pal }))(myLawyer())), B: { id: 'cR', nm: st.input.B.name + ' 측 변호인', spr: 'cat' }, U: { id: 'cPA', nm: '이의' } };
 function sprite(role, talk) {
   const R = ROLE()[role]; if (!R) return '';
   const sc = innerWidth < 640 ? 3.5 : 4.5;
   if (role === 'J') return X.svg('judge', sc + 1, { talk });
-  return X.svg(R.spr, sc, { talk });
+  return X.svg(R.spr, sc, { talk, pal: R.pal });
 }
 function setupCourt() {
   const R = ROLE(), crim = st.mode === 'crim';
@@ -1235,7 +1264,8 @@ function setDocResult(d, r, judgeLabel) {
 }
 function recordVerdict(r) {
   let d = docOf(st.caseNo);
-  if (!d) { d = { id: st.caseNo, mode: st.mode, at: Date.now(), level: 1, history: [], status: 'pending', input: JSON.parse(JSON.stringify(st.input)), llm: !!r.llm, firstJudgeKey: r.judgeKey, names: st.mode === 'crim' ? { A: st.input.name } : { A: st.input.A.name, B: st.input.B.name } }; save.docs.unshift(d); save.docs = save.docs.slice(0, 50); setDocResult(d, r); }
+  if (!d) { d = { id: st.caseNo, mode: st.mode, at: Date.now(), level: 1, history: [], status: 'pending', input: JSON.parse(JSON.stringify(st.input)), llm: !!r.llm, firstJudgeKey: r.judgeKey, names: st.mode === 'crim' ? { A: st.input.name } : { A: st.input.A.name, B: st.input.B.name },
+    lawyerName: myLawyer().name, myLines: (r.script || []).filter(l => l.role === myRole() && !l.input).map(l => l.text).slice(0, 6) }; save.lawyer.cases++; save.docs.unshift(d); save.docs = save.docs.slice(0, 50); setDocResult(d, r); }
   persist(); return d;
 }
 function finalizeDoc(d, waived) {
@@ -1275,7 +1305,8 @@ function renderDocs() {
     const qd = d.quests ? d.quests.filter(q => q.done).length : 0;
     const stat = (d.status === 'final' ? `확정${d.waived ? '(상소 포기)' : ''}<br><small>보관 ~${new Date(d.keepUntil).toLocaleDateString('ko-KR')}</small>` : `확정 전<br><small>${esc(leftText(d))}</small>`)
       + (d.closed ? '<br><small>CASE CLOSED</small>' : d.dishonored ? '<br><small style="color:var(--red2)">형 미집행</small>' : '');
-    const exec = d.quests && !d.closed ? `<button class="pbtn sm" data-exec="${esc(d.id)}">형 집행 ${qd}/${d.quests.length}</button> ` : '';
+    const exec = (d.quests && !d.closed ? `<button class="pbtn sm" data-exec="${esc(d.id)}">형 집행 ${qd}/${d.quests.length}</button> ` : '')
+      + (d.myLines && d.myLines.length ? (d.feedback ? '<small>피드백 완료</small> ' : `<button class="pbtn sm ghost" data-fbdoc="${esc(d.id)}">변호사 피드백</button> `) : '');
     const kind = d.level === 1 ? '항소장' : '상고장';
     const act = d.status === 'final'
       ? `${exec}<button class="pbtn sm ghost" data-keep="${esc(d.id)}">30일 연장</button>`
@@ -1285,6 +1316,7 @@ function renderDocs() {
   $('#docTable').innerHTML = '<tr><th>사건</th><th>죄명</th><th>심급·결과</th><th>상태</th><th></th></tr>' + (rows || '<tr><td colspan="5">판결문이 아직 없어요.</td></tr>');
   $$('[data-appeal]').forEach(b => b.onclick = () => openAppeal(docOf(b.dataset.appeal)));
   $$('[data-exec]').forEach(b => b.onclick = () => openQuests(docOf(b.dataset.exec)));
+  $$('[data-fbdoc]').forEach(b => b.onclick = () => openFeedback(docOf(b.dataset.fbdoc)));
   $$('[data-waive]').forEach(b => b.onclick = () => { finalizeDoc(docOf(b.dataset.waive), true); renderDocs(); });
   $$('[data-keep]').forEach(b => b.onclick = () => { const d = docOf(b.dataset.keep); d.keepUntil += KEEP_DAYS * DAY; persist(); renderDocs(); toast('보관 기간을 30일 늘렸어요'); });
   $('#demoTag').style.display = DEMO ? '' : 'none';
@@ -1561,6 +1593,89 @@ $('#roulGo').onclick = () => {
   spin();
 };
 $$('[data-close]').forEach(b => b.onclick = () => b.closest('.modal').classList.remove('on'));
+
+// ---------- 나만의 변호사 (요청 6) ----------
+// 외형 10종(능력치 차이 없음) + 변호 스타일 3축. 스타일은 내 쪽 변호사 대사만 바꾸고 판결 점수는 그대로
+const LAWYERS = [
+  { id: 'mung', nm: '멍', spr: 'dog', pal: {} },
+  { id: 'shiba', nm: '시바', spr: 'dog', pal: { d: '#e3a35c', D: '#b8743a', e: '#fff3df' } },
+  { id: 'dalma', nm: '점박이', spr: 'dog', pal: { d: '#3a3a48', D: '#22222c', e: '#ffffff' } },
+  { id: 'kkam', nm: '까망', spr: 'dog', pal: { d: '#4a3b33', D: '#2e241f', e: '#8a7466' } },
+  { id: 'mungchi', nm: '뭉치', spr: 'dog', pal: { d: '#f2e3c6', D: '#d8c29a', e: '#fffaf0' } },
+  { id: 'cheese', nm: '치즈', spr: 'cat', pal: {} },
+  { id: 'godeung', nm: '고등어', spr: 'cat', pal: { f: '#9aa0b5', F: '#6b7088', p: '#ffc2cf' } },
+  { id: 'samsaek', nm: '삼색', spr: 'cat', pal: { f: '#fff3df', F: '#e5893a' } },
+  { id: 'tuxi', nm: '턱시', spr: 'cat', pal: { f: '#3a3a48', F: '#22222c', p: '#ff9db1' } },
+  { id: 'hoesaek', nm: '회색', spr: 'cat', pal: { f: '#c9c3d6', F: '#9a93ad' } }
+];
+const SUITS = [{ nm: '파랑', a: '#4aa3ff', b: '#2c7fd6' }, { nm: '빨강', a: '#ff5a5f', b: '#cf3d47' }, { nm: '초록', a: '#5fd3a6', b: '#2fa57a' }, { nm: '보라', a: '#8f7cff', b: '#6a57d9' }, { nm: '검정', a: '#6b6585', b: '#3f3a57' }];
+const AXES = [
+  { k: 'power', lo: '부드럽고 온건', hi: '단호하고 적극', nm: '표현 강도' },
+  { k: 'focus', lo: '내 사정 설명', hi: '상대 행동 지적', nm: '초점' },
+  { k: 'peace', lo: '이기기', hi: '관계 회복', nm: '화해 지향' }
+];
+save.lawyer = Object.assign({ id: 'mung', suit: 0, nick: '', style: { power: 50, focus: 50, peace: 50 }, cases: 0, fb: 0 }, save.lawyer || {});
+function myLawyer(l) {
+  l = l || save.lawyer; const b = LAWYERS.find(x => x.id === l.id) || LAWYERS[0], s = SUITS[l.suit] || SUITS[0];
+  const pal = Object.assign({}, b.pal, b.spr === 'dog' ? { u: s.a, U: s.b } : { s: s.a, S: s.b });
+  return { name: (l.nick || b.nm) + ' 변호사', spr: b.spr, pal };
+}
+const myRole = () => st.mode === 'crim' ? 'D' : 'A';
+// 스타일 → 대사: 첫 대사(표현 강도), 가운데 대사(초점), 마지막 대사(화해 지향)에 한 문장씩만 더한다
+function styleScript(lines, role) {
+  const s = save.lawyer.style, idx = lines.map((l, i) => l.role === role ? i : -1).filter(i => i >= 0); if (!idx.length) return lines;
+  const out = lines.map(l => Object.assign({}, l)), crim = role === 'D';
+  const first = out[idx[0]], mid = out[idx[Math.floor(idx.length / 2)]], last = out[idx[idx.length - 1]];
+  const pre = s.power >= 70 ? '분명하게 말씀드리겠습니다. ' : s.power <= 30 ? '조심스럽게 말씀드리겠습니다. ' : '';
+  if (pre) first.text = /^이의 있습니다! /.test(first.text) ? first.text.replace(/^이의 있습니다! /, '이의 있습니다! ' + pre) : pre + first.text;
+  if (s.focus <= 30) mid.text += crim ? ' 무엇보다 피고인이 그때 어떤 사정이었는지 먼저 봐 주십시오.' : ' 무엇보다 의뢰인이 어떤 사정과 마음이었는지 먼저 봐 주십시오.';
+  else if (s.focus >= 70) mid.text += crim ? ' 무엇보다 실제로 한 행동의 크기를 정확히 봐 주십시오.' : ' 무엇보다 상대가 실제로 한 행동을 기준으로 봐 주십시오.';
+  if (s.peace >= 70) last.text += crim ? ' 처벌보다 같은 일이 다시 없도록 돕는 판결을 부탁드립니다.' : ' 다만 저희가 바라는 건 이기는 것이 아니라 두 사람이 다시 잘 지내는 것입니다.';
+  else if (s.peace <= 30) last.text += crim ? ' 피고인에게 유리한 사정은 하나도 빠짐없이 반영돼야 합니다.' : ' 이 부분은 반드시 책임을 짚고 넘어가야 합니다.';
+  return out;
+}
+function openLawyer() {
+  const l = save.lawyer, me = myLawyer();
+  $('#lwPreview').innerHTML = X.svg(me.spr, 6, { pal: me.pal }); $('#lwName').textContent = me.name;
+  $('#lwStats').textContent = `함께한 사건 ${l.cases}건 · 피드백 ${l.fb}건`;
+  $('#lwRoster').innerHTML = LAWYERS.map(b => `<button class="pbtn sm ${b.id === l.id ? '' : 'ghost'}" data-lw="${b.id}" title="${esc(b.nm)}" style="padding:4px">${X.svg(b.spr, 2.5, { pal: Object.assign({}, b.pal, b.spr === 'dog' ? { u: SUITS[l.suit].a, U: SUITS[l.suit].b } : { s: SUITS[l.suit].a, S: SUITS[l.suit].b }) })}</button>`).join('');
+  $('#lwSuits').innerHTML = SUITS.map((s, i) => `<button class="pbtn sm ${i === l.suit ? '' : 'ghost'}" data-suit="${i}"><span style="display:inline-block;width:14px;height:14px;background:${s.a};border:2px solid var(--ink)"></span>${esc(s.nm)}</button>`).join('');
+  $('#lwNick').value = l.nick;
+  $('#lwStyle').innerHTML = AXES.map(a => `<div style="margin:6px 0"><div class="row" style="justify-content:space-between;font-size:13px"><span>${esc(a.lo)}</span><b>${esc(a.nm)}</b><span>${esc(a.hi)}</span></div><input type="range" min="0" max="100" step="5" value="${l.style[a.k]}" data-axis="${a.k}" style="width:100%"></div>`).join('');
+  $$('[data-lw]').forEach(b => b.onclick = () => { l.id = b.dataset.lw; const base = LAWYERS.find(x => x.id === l.id); if (l.suit === 0 && base.spr === 'cat') l.suit = 1; persist(); sfx.sel(); openLawyer(); });
+  $$('[data-suit]').forEach(b => b.onclick = () => { l.suit = +b.dataset.suit; persist(); sfx.sel(); openLawyer(); });
+  $$('[data-axis]').forEach(r => r.oninput = () => { l.style[r.dataset.axis] = +r.value; persist(); });
+  $('#lwNick').onchange = () => { l.nick = $('#lwNick').value.trim().slice(0, 6); persist(); openLawyer(); };
+  show('lawyer');
+}
+$('#btnLawyer').onclick = openLawyer; $('#lwBack').onclick = () => show('select'); $('#lwArchive').onclick = () => openRecord();
+// 기록 보관소 → 내 변호사 피드백
+const FB = [{ k: 'good', ic: '👍', nm: '좋아요' }, { k: 'miss', ic: '🎯', nm: '핀트 다름' }, { k: 'much', ic: '🔥', nm: '과함' }, { k: 'weak', ic: '🧊', nm: '소극적' }, { k: 'fight', ic: '⚔️', nm: '싸움 부추김' }];
+function openFeedback(d) {
+  const pick = {};
+  $('#fbTitle').textContent = `${d.lawyerName || '내 변호사'} 피드백 · ${d.id}`;
+  $('#fbLines').innerHTML = d.myLines.map((t, i) => `<div style="border-bottom:2px dashed #d6c7a6;padding:6px 0"><div style="font-size:13px">“${esc(t)}”</div><div class="row" style="gap:4px;margin-top:4px">${FB.map(f => `<button class="pbtn sm ghost" data-fb="${i}" data-k="${f.k}" title="${f.nm}">${f.ic} ${f.nm}</button>`).join('')}</div></div>`).join('');
+  const mine = d.input ? (d.mode === 'crim' ? d.input.text : d.input.A.text) : '';
+  const sents = mine.split(/(?<=[.!?。…~])\s+|\n+/).map(x => x.trim()).filter(x => x.length > 3);
+  const want = () => { const on = Object.values(pick).includes('miss'); $('#fbWant').style.display = on ? '' : 'none';
+    $('#fbWant').innerHTML = !on ? '' : sents.length ? `<label class="sm">변호사가 꼭 짚어 주길 원했던 내 문장</label>${sents.map((x, i) => `<label style="display:block;font-size:13px"><input type="radio" name="fbWant" value="${i}"> ${esc(x)}</label>`).join('')}` : '<p style="font-size:12px;color:var(--muted)">확정된 사건은 진술이 지워져서 문장을 고를 수 없어요.</p>'; };
+  $$('[data-fb]').forEach(b => b.onclick = () => { const i = b.dataset.fb; pick[i] = pick[i] === b.dataset.k ? null : b.dataset.k;
+    $$(`[data-fb="${i}"]`).forEach(x => x.classList.toggle('ghost', x.dataset.k !== pick[i])); want(); });
+  $('#fbNote').value = ''; want();
+  $('#fbGo').onclick = () => {
+    const ks = Object.values(pick).filter(Boolean); if (!ks.length) { toast('대사 하나 이상에 느낌을 골라 주세요'); return; }
+    const s = save.lawyer.style, cl = v => Math.max(0, Math.min(100, v)), before = Object.assign({}, s);
+    ks.forEach(k => { if (k === 'much') s.power = cl(s.power - 10); if (k === 'weak') s.power = cl(s.power + 10); if (k === 'fight') s.peace = cl(s.peace + 15); });
+    const w = document.querySelector('input[name=fbWant]:checked');
+    if (w) { const tags = (E.evidence(sents[+w.value], 'A') [0] || { tags: [] }).tags; // 원했던 문장의 성격으로 초점 이동
+      if (tags.some(t => ['사정', '사전고지', '인정'].includes(t))) s.focus = cl(s.focus - 15); else if (tags.some(t => ['지목', '반복', '인용'].includes(t))) s.focus = cl(s.focus + 15); }
+    d.feedback = { at: Date.now(), picks: pick, note: $('#fbNote').value.trim().slice(0, 80) }; save.lawyer.fb++; persist();
+    $('#mFb').classList.remove('on'); renderDocs();
+    const diff = AXES.filter(a => before[a.k] !== s[a.k]).map(a => `${a.nm} ${before[a.k]}→${s[a.k]}`).join(', ');
+    toast(diff ? `피드백 반영: ${diff}` : '피드백 고마워요! 스타일은 그대로예요'); sfx.coin();
+  };
+  $('#mFb').classList.add('on');
+}
 
 // ---------- 기록부 ----------
 const BADGES = [
