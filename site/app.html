@@ -990,9 +990,9 @@ $('#btnInvite').onclick = () => {
 })();
 
 // ---------- 재판 상태 ----------
-const st = { mode: 'duo', input: null, r: null, first: null, idx: 0, typing: false, auto: null, caseNo: '', log: [], engine: 'demo', key: '', model: 'claude-sonnet-4-5', lastDone: false };
+const st = { mode: 'duo', input: null, r: null, first: null, idx: 0, typing: false, auto: null, caseNo: '', log: [], engine: 'demo', key: '', model: 'claude-sonnet-5-5', lastDone: false, objUsed: false, askedObj: false };
 $('#btnStart').onclick = async () => {
-  st.mode = mode; st.first = null; st.log = []; st.lastDone = false;
+  st.mode = mode; st.first = null; st.log = []; st.lastDone = false; st.objUsed = false; st.askedObj = false;
   st.caseNo = '2026인생-' + String(Math.floor(1000 + Math.random() * 9000));
   if (mode === 'crim') {
     st.input = { name: $('#nameD').value.trim() || '피고인', text: $('#textD').value.trim(), victim: $('#victim').value };
@@ -1070,6 +1070,9 @@ function setupCourt() {
   else { $('#cD').innerHTML = ''; $('#cPA').innerHTML = X.blob(COLORS.A, sc) + `<br><span class="nm">${esc(st.input.A.name)}</span>`;
     $('#cPB').innerHTML = X.blob(st.mode === 'solo' ? '#d8d2ea' : COLORS.B, sc, { sad: st.mode === 'solo' }) + `<br><span class="nm">${esc(st.input.B.name)}${st.mode === 'solo' ? ' (부재)' : ''}</span>`; }
   $('#objSides').style.display = crim ? 'none' : ''; $('#objAName').textContent = crim ? '' : st.input.A.name; $('#objBName').textContent = crim ? '' : st.input.B.name;
+  // 이의는 재판당 1회. 자수 모드는 최후 진술로 대신하고, 혼자 사연 모드는 신청인만 추가 진술한다
+  $('#objBName').parentElement.style.display = st.mode === 'solo' ? 'none' : ''; document.querySelector('input[name=objSide][value=A]').checked = true;
+  $('#btnObj').style.display = crim ? 'none' : ''; objButton();
   $('#dInp').style.display = 'none';
 }
 let typeTimer = null, flap = null;
@@ -1104,7 +1107,11 @@ function advance() {
   if (st.idx >= s.length && !(s[s.length - 1] || {}).input) endScript();
   else if (st.idx >= s.length && st.lastDone) endScript();
 }
-function endScript() { $('#btnNext').disabled = true; $('#btnVerdict').style.display = ''; stopAuto(); }
+function endScript() {
+  $('#btnNext').disabled = true; $('#btnVerdict').style.display = ''; stopAuto();
+  if (st.mode !== 'crim' && !st.objUsed && !st.askedObj) { st.askedObj = true; say('J', '판결을 선고하기 전에 묻겠습니다. 이의 있습니까? 이의 제기는 재판당 한 번만 할 수 있습니다. 없으면 [판결 선고]를 눌러 주세요.'); }
+}
+function objButton() { const b = $('#btnObj'); b.disabled = st.objUsed; b.textContent = st.objUsed ? '이의 사용함 (1/1)' : '이의 있음! (0/1)'; }
 $('#dbox').onclick = e => { if (e.target.closest('#dInp')) return; advance(); };
 $('#btnNext').onclick = advance;
 function stopAuto() { clearInterval(st.auto); st.auto = null; $('#btnAuto').textContent = 'AUTO'; }
@@ -1126,10 +1133,11 @@ $('#lastSkip').onclick = () => afterLast('');
 
 // ---------- 이의 있음 ----------
 function objFx() { sfx.obj(); const f = $('#objFx'); f.style.display = 'grid'; const b = f.firstElementChild; b.style.animation = 'none'; b.offsetHeight; b.style.animation = ''; const fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl); setTimeout(() => fl.remove(), 300); $('#stage').classList.remove('shake'); $('#stage').offsetHeight; $('#stage').classList.add('shake'); setTimeout(() => f.style.display = 'none', 950); }
-$('#btnObj').onclick = () => { objFx(); stopAuto(); $('#objBox').style.display = ''; $('#objText').focus(); };
+$('#btnObj').onclick = () => { if (st.objUsed) { toast('이의 제기는 재판당 한 번만 할 수 있어요'); return; } objFx(); stopAuto(); $('#objBox').style.display = ''; $('#objText').focus(); };
 $('#objCancel').onclick = () => $('#objBox').style.display = 'none';
 $('#objGo').onclick = () => {
-  const t = $('#objText').value.trim(); if (!t) return; $('#objBox').style.display = 'none'; $('#objText').value = '';
+  const t = $('#objText').value.trim(); if (!t || st.objUsed) return; $('#objBox').style.display = 'none'; $('#objText').value = '';
+  st.objUsed = true; objButton();
   if (st.typing) say.finish();
   if (st.mode === 'crim') {
     const before = st.r.G; const m = maskPII(t); st.input.text += ' ' + m.text; const r = E.criminal(st.input, st.r.judgeKey); if (r.blocked) { showBlock(r); return; }
