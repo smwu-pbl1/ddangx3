@@ -1212,8 +1212,8 @@ const DEMO = /[?&]demo=1/.test(location.search);
 const DAY = DEMO ? 5000 : 86400000;
 const APPEAL_DAYS = { civil: 14, crim: 7 };   // 같이·혼자 재판 14일, 자수 7일 (게임 규칙)
 const KEEP_DAYS = 30;                         // 확정 30일 뒤 기록 자동 삭제
-const MAX_LEVEL = 2;                          // 8번(3심제)에서 3으로 올린다
-const courtName = l => ['', '1심', '항소심', '상고심'][l];
+const MAX_LEVEL = 3;                          // 1심 지방법원 → 2심 고등법원 → 3심 대법원
+const courtName = l => ['', '부엉 지방법원 (1심)', '부엉 고등법원 (2심)', '부엉 대법원 (3심)'][l];
 save.docs = save.docs || [];
 const docOf = id => save.docs.find(d => d.id === id);
 const resultOf = r => r.mode === 'criminal' ? r.tier.name : `${r.ratio.pA}:${r.ratio.pB}`;
@@ -1231,12 +1231,11 @@ function leftText(d) {
 function setDocResult(d, r, judgeLabel) {
   const now = Date.now();
   Object.assign(d, { crime: r.crime, result: resultOf(r), guilty: r.mode === 'criminal' ? r.guilty : null, judgeKey: r.judgeKey, judgeName: judgeLabel || r.judge.name, sentencedAt: now, due: dueFrom(now, d.mode) });
-  d.history = (d.history || []).filter(h => h.level < d.level); d.history.push({ level: d.level, judge: d.judgeName, result: d.result, at: now });
+  (d.history = d.history || []).push({ level: d.level, judge: d.judgeName, result: d.result, at: now });
 }
 function recordVerdict(r) {
   let d = docOf(st.caseNo);
-  if (!d) { d = { id: st.caseNo, mode: st.mode, at: Date.now(), level: 1, history: [], status: 'pending', input: JSON.parse(JSON.stringify(st.input)), llm: !!r.llm }; save.docs.unshift(d); save.docs = save.docs.slice(0, 50); }
-  if (d.status === 'pending' && d.level === 1) setDocResult(d, r);
+  if (!d) { d = { id: st.caseNo, mode: st.mode, at: Date.now(), level: 1, history: [], status: 'pending', input: JSON.parse(JSON.stringify(st.input)), llm: !!r.llm, firstJudgeKey: r.judgeKey }; save.docs.unshift(d); save.docs = save.docs.slice(0, 50); setDocResult(d, r); }
   persist(); return d;
 }
 function finalizeDoc(d, waived) {
@@ -1254,12 +1253,13 @@ function tickDocs() {
   const on = ($('.screen.on') || {}).id;
   if (on === 'verdict') renderDocStatus(); else if (on === 'record' && changed) renderDocs();
 }
+const historyLine = d => (d.history || []).map(h => `${['', '1심', '2심', '3심'][h.level]} ${esc(h.judge)} <b>${esc(h.result)}</b>`).join(' → ');
 function renderDocStatus() {
   const d = docOf(st.caseNo); const box = $('#docStatus'); if (!d) { box.innerHTML = ''; return; }
-  if (d.status === 'final') { box.innerHTML = `<b>판결 확정</b> · ${esc(courtName(d.level))} 판결 <b>${esc(d.result)}</b>로 확정됐어요${d.waived ? ' (상소 포기)' : ''}. 진술은 지워졌고, 기록은 30일 뒤 자동 삭제돼요.`; return; }
-  const canUp = d.level < MAX_LEVEL, kind = d.level === 1 ? '항소' : '상고';
-  box.innerHTML = `<b>판결문 기록에 저장됨 · 확정 전</b> (${esc(courtName(d.level))})<br>`
-    + (canUp ? `${kind} 기한: ${esc(leftText(d))}. 기한을 넘기면 그대로 확정돼요.` : `더 올라갈 심급이 없어요. 기한이 지나면 확정돼요: ${esc(leftText(d))}`)
+  if (d.status === 'final') { box.innerHTML = `<b>판결 확정</b> · ${esc(courtName(d.level))} 판결 <b>${esc(d.result)}</b>로 확정됐어요${d.waived ? ' (상소 포기)' : ''}.<br>${historyLine(d)}<br>진술은 지워졌고, 기록은 30일 뒤 자동 삭제돼요.`; return; }
+  const canUp = canAppeal(d), kind = d.level === 1 ? '항소' : '상고';
+  box.innerHTML = `<b>판결문 기록에 저장됨 · 확정 전</b> (${esc(courtName(d.level))})<br>${historyLine(d)}<br>`
+    + (canUp ? `${kind} 기한: ${esc(leftText(d))}. 기한을 넘기면 그대로 확정돼요.` : `${d.remanded ? '대법원이 파기 환송한 뒤의 판결이라 다시 상고할 수 없어요. ' : ''}기한이 지나면 확정돼요: ${esc(leftText(d))}`)
     + `<div class="row" style="margin-top:8px">${canUp ? `<button class="pbtn dark sm" id="dsAppeal">판결문 기록에서 ${kind}하기</button>` : ''}<button class="pbtn ghost sm" id="dsWaive">상소 포기하고 지금 확정</button></div>`;
   if ($('#dsAppeal')) $('#dsAppeal').onclick = () => openRecord();
   $('#dsWaive').onclick = () => { finalizeDoc(d, true); renderDocStatus(); };
@@ -1271,7 +1271,7 @@ function renderDocs() {
     const kind = d.level === 1 ? '항소장' : '상고장';
     const act = d.status === 'final'
       ? `<button class="pbtn sm ghost" data-keep="${esc(d.id)}">30일 연장</button>`
-      : `${d.level < MAX_LEVEL ? `<button class="pbtn sm red" data-appeal="${esc(d.id)}">${kind} 제출</button> ` : ''}<button class="pbtn sm ghost" data-waive="${esc(d.id)}">상소 포기</button>`;
+      : `${canAppeal(d) ? `<button class="pbtn sm red" data-appeal="${esc(d.id)}">${kind} 제출</button> ` : ''}<button class="pbtn sm ghost" data-waive="${esc(d.id)}">상소 포기</button>`;
     return `<tr><td>${esc(d.id)}<br><small>${mode}</small></td><td>${esc(d.crime)}</td><td>${esc(courtName(d.level))}<br><b>${esc(d.result)}</b></td><td>${stat}</td><td>${act}</td></tr>`;
   }).join('');
   $('#docTable').innerHTML = '<tr><th>사건</th><th>죄명</th><th>심급·결과</th><th>상태</th><th></th></tr>' + (rows || '<tr><td colspan="5">판결문이 아직 없어요.</td></tr>');
@@ -1280,22 +1280,78 @@ function renderDocs() {
   $$('[data-keep]').forEach(b => b.onclick = () => { const d = docOf(b.dataset.keep); d.keepUntil += KEEP_DAYS * DAY; persist(); renderDocs(); toast('보관 기간을 30일 늘렸어요'); });
   $('#demoTag').style.display = DEMO ? '' : 'none';
 }
-// 불복장: 다른 성향의 판사에게 다시 판단 받기 (8번에서 합의부·대법원으로 바꾼다)
+// ---------- 3심제 (요청 8) ----------
+// 1심 지방법원 → 2심 고등법원 합의부(새 진술 가능) → 3심 대법원(새 진술 없이 판단 과정만 검토)
+const FEE = { 2: 15, 3: 20 };              // 인지대(양심 코인): 항소 15, 상고 20
+const SPLIT = { civil: 20, crim: 2 };      // 3심 파기 기준: 2심 판사 3명 판단 차이(민사 %p, 자수 형량 단계)
+const canAppeal = d => !!d && d.status === 'pending' && d.level < MAX_LEVEL && !d.remanded;
+const judgeOf = (d, k) => d.mode === 'crim' ? E.criminal(d.input, k) : E.judge(d.input, k);
+const scoreOf = r => r.mode === 'criminal' ? r.G : r.ratio.pA;
+const shortJ = r => r.judge.name.replace(' 판사', '');
+const asCourt = (r, name, desc) => Object.assign({}, r, { judge: Object.assign({}, r.judge, { name, desc: desc || r.judge.desc }) });
+function panelOf(d, keys) {
+  const rs = keys.map(k => judgeOf(d, k)); const bad = rs.find(r => r.blocked); if (bad) return { blocked: bad };
+  const sorted = rs.slice().sort((a, b) => scoreOf(a) - scoreOf(b));
+  const spread = d.mode === 'crim' ? sorted[2].tier.level - sorted[0].tier.level : sorted[2].ratio.pA - sorted[0].ratio.pA;
+  return { rs, med: sorted[1], spread };
+}
+const feeOf = d => (d.level === 1 && d.llm && !d.freeUsed) ? 0 : FEE[d.level + 1];
 function openAppeal(d) {
-  if (!d || d.status !== 'pending' || Date.now() > d.due) { tickDocs(); toast('기한이 지나 이미 확정된 판결이에요'); return; }
-  $('#apTitle').textContent = (d.level === 1 ? '항소장' : '상고장') + ' 제출 · ' + d.id;
-  $('#apDesc').textContent = `현재 ${courtName(d.level)} 판결: ${d.result} (${d.judgeName}). 다른 성향의 판사가 다시 판단해요. 판결은 정답이 아니라 관점이에요.`;
-  $('#apBody').innerHTML = `<label class="sm">재판부</label><select class="pinput" id="apJudge">${Object.entries(E.JUDGES).filter(([k]) => k !== d.judgeKey).map(([k, j]) => `<option value="${k}">${esc(j.name)} — ${esc(j.desc)}</option>`).join('')}</select>`;
-  $('#apGo').onclick = () => { $('#mAppeal').classList.remove('on'); appealDoc(d, $('#apJudge').value); };
+  if (!canAppeal(d) || Date.now() > d.due) { tickDocs(); toast(d && d.remanded ? '환송 후 판결은 다시 상고할 수 없어요' : '기한이 지나 이미 확정된 판결이에요'); return; }
+  const up = d.level + 1, fee = feeOf(d), crim = d.mode === 'crim';
+  $('#apTitle').textContent = (up === 2 ? '항소장' : '상고장') + ' 제출 · ' + d.id;
+  $('#apDesc').innerHTML = `현재 ${esc(courtName(d.level))} 판결: <b>${esc(d.result)}</b> (${esc(d.judgeName)})<br>인지대: ${fee ? `양심 코인 <b>${fee}</b>개 (보유 ${save.coins})` : '<b>면제</b> (정식 재판은 항소 1회 포함)'}`;
+  if (up === 2) {
+    const panel = Object.keys(E.JUDGES).filter(k => k !== d.firstJudgeKey).map(k => E.JUDGES[k].name.replace(' 판사', '')).join(' · ');
+    const who = crim ? '' : `<label class="sm">누가 항소하나요?</label><select class="pinput" id="apSide">${d.mode === 'solo' ? `<option value="A">${esc(d.input.A.name)}</option>` : `<option value="A">${esc(d.input.A.name)}</option><option value="B">${esc(d.input.B.name)}</option>`}</select>`;
+    $('#apBody').innerHTML = `<p style="font-size:13px;margin:4px 0">부엉 고등법원은 1심과 다른 성향의 판사 3명(${esc(panel)})이 합의부로 다시 판단해요. 판사 3명 판단의 가운데 값을 따라요. 새로 할 말이 있으면 적어 주세요.</p>${who}
+      <label class="sm" style="display:block;margin-top:6px">추가 진술 (선택)</label><textarea class="ptext" id="apText" style="min-height:70px" placeholder="예) 1심에서 말 못 한 사정이 있어요."></textarea>`;
+  } else {
+    $('#apBody').innerHTML = `<p style="font-size:13px;margin:4px 0">부엉 대법원은 <b>새 진술을 받지 않고</b> 2심의 판단 과정만 봐요. 2심 판사 3명의 판단 차이가 기준(같이·혼자 ${SPLIT.civil}%p, 자수 ${SPLIT.crim}단계)보다 크면 <b>파기 환송</b>(고등법원이 판사 4명 전원으로 다시 판단), 아니면 <b>상고 기각</b>으로 2심 판결이 바로 확정돼요.</p>
+      <p style="font-size:13px;margin:4px 0">2심 합의부: ${(d.panel || []).map(x => esc(x.judge.replace(' 판사', '')) + ' ' + esc(x.result)).join(' · ')}</p>`;
+  }
+  $('#apGo').onclick = () => {
+    if (save.coins < fee) { toast(`양심 코인이 부족해요 (필요 ${fee}, 보유 ${save.coins})`); return; }
+    $('#mAppeal').classList.remove('on');
+    appealDoc(d, { fee, side: $('#apSide') ? $('#apSide').value : 'A', text: $('#apText') ? $('#apText').value.trim() : '' });
+  };
   $('#mAppeal').classList.add('on');
 }
-function appealDoc(d, judgeKey) {
-  const r = d.mode === 'crim' ? E.criminal(d.input, judgeKey) : E.judge(d.input, judgeKey);
-  if (r.blocked) { showBlock(r); return; }
-  d.level += 1; setDocResult(d, r); persist();
-  // 새 판결을 판결 화면으로 보여 준다
+function payFee(d, fee) { if (fee) { save.coins -= fee; toast(`인지대 양심 코인 ${fee}개 납부`); } else if (d.level === 1 && d.llm) d.freeUsed = true; hud(); }
+function appealDoc(d, o) {
+  let r;
+  if (d.level === 1) {
+    if (o.text) { const m = maskPII(o.text).text; if (d.mode === 'crim') d.input.text += ' ' + m; else d.input[o.side].text += ' ' + m; }
+    d.panelKeys = Object.keys(E.JUDGES).filter(k => k !== d.firstJudgeKey);
+    const p = panelOf(d, d.panelKeys); if (p.blocked) { showBlock(p.blocked); return; }
+    payFee(d, o.fee);
+    d.level = 2; d.appealedBy = o.side; d.panel = p.rs.map(x => ({ judge: x.judge.name, result: resultOf(x) })); d.spread = p.spread;
+    r = asCourt(p.med, `부엉 고등법원 합의부 (${p.rs.map(shortJ).join('·')})`, '판사 3명 판단의 가운데 값을 따름');
+    setDocResult(d, r, '고등법원 합의부');
+  } else {
+    const p = panelOf(d, d.panelKeys); if (p.blocked) { showBlock(p.blocked); return; }
+    payFee(d, o.fee);
+    if (p.spread > SPLIT[d.mode === 'crim' ? 'crim' : 'civil']) {
+      // 파기 환송: 2심 판단이 크게 엇갈림 → 고등법원이 판사 4명 전원의 평균에 가장 가까운 판단으로 다시 판결
+      const all = Object.keys(E.JUDGES).map(k => judgeOf(d, k)); const mean = all.reduce((t, x) => t + scoreOf(x), 0) / all.length;
+      const pick = all.slice().sort((a, b) => Math.abs(scoreOf(a) - mean) - Math.abs(scoreOf(b) - mean))[0];
+      d.history.push({ level: 3, judge: '대법원', result: '파기 환송', at: Date.now() });
+      d.remanded = true; d.level = 2;
+      r = asCourt(pick, '부엉 고등법원 (환송 후 · 판사 4명 전원)', '대법원 파기 환송 후 판사 4명 전원의 평균에 가장 가까운 판단');
+      setDocResult(d, r, '고등법원(환송 후)');
+      toast(`대법원: 파기 환송 (2심 판사 간 차이 ${p.spread}${d.mode === 'crim' ? '단계' : '%p'})`);
+    } else {
+      d.level = 3;
+      r = asCourt(p.med, '부엉 대법원 · 상고 기각', '2심 합의부 판단이 고르게 모여 있어 그대로 유지');
+      setDocResult(d, r, '대법원(상고 기각)');
+      d.history[d.history.length - 1].result = '상고 기각 → ' + d.result;
+    }
+  }
+  persist();
   st.mode = d.mode; st.input = d.input; st.caseNo = d.id; st.r = r; renderEngine(r);
-  sfx.sel(); show('verdict'); slam(); renderDocStatus();
+  sfx.sel(); show('verdict'); slam();
+  if (d.level === 3) finalizeDoc(d, false); // 대법원 판결은 선고와 함께 확정
+  renderDocStatus();
 }
 tickDocs(); setInterval(tickDocs, DEMO ? 1000 : 60000);
 if (DEMO) setTimeout(() => toast('시연 모드: 불복 기한의 하루 = 5초'), 600);
