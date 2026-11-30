@@ -6,7 +6,7 @@
 <title>인생재판소 — 싸움을 끝내는 픽셀 법정 (13주차 v0.4)</title>
 <meta name="description" content="연인·친구·룸메이트·팀플의 사소한 갈등, 그리고 나의 사소한 잘못까지. AI 판사·검사·변호사가 공방하는 픽셀 게임형 관계 중재 서비스.">
 <meta property="og:title" content="인생재판소 — 싸움을 이기는 앱 말고, 싸움을 끝내는 앱">
-<meta property="og:description" content="같이 재판 · 혼자 사연 접수 · 자수하기 — 3가지 모드의 픽셀 법정 게임">
+<meta property="og:description" content="같이 재판 · 혼자 사연 접수 · 자수하기, 3가지 모드의 픽셀 법정 게임">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 /* 인생재판소 픽셀 게임 공통 스타일 */
@@ -128,12 +128,23 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
 .no li{color:#4a4060}.no li::marker{content:'✕ ';color:var(--red2)}
 .neg{color:var(--red2);font-weight:700}.pos{color:var(--mint2);font-weight:700}
 .was{text-decoration:line-through;color:var(--muted);font-weight:400}
+.lc{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:auto auto auto;gap:8px}
+.lc>div{background:var(--panel);color:var(--text);border:3px solid var(--ink);padding:10px 12px;font-size:13px;line-height:1.55}
+.lc h4{margin:0 0 6px;font-size:14px;color:var(--red2)}.lc ul{margin:0;padding-left:16px}.lc li{margin:2px 0}
+.lc .p{grid-column:1/3;grid-row:1/3}.lc .so{grid-column:3/5;grid-row:1}.lc .km{grid-column:3/5;grid-row:2}.lc .uv{grid-column:5/7;grid-row:1/3;background:#fff0b8}
+.lc .ua{grid-column:7/9;grid-row:1}.lc .ch{grid-column:7/9;grid-row:2}.lc .cs{grid-column:9/11;grid-row:1/3}.lc .co{grid-column:1/6;grid-row:3}.lc .rv{grid-column:6/11;grid-row:3}
+@media(max-width:900px){.lc{grid-template-columns:1fr}.lc>div{grid-column:auto!important;grid-row:auto!important}}
+.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:900px){.dl{grid-template-columns:1fr 1fr}}@media(max-width:560px){.dl{grid-template-columns:1fr}}
+.dl .pbox{position:relative}.dl .no{position:absolute;right:12px;top:10px;font-weight:700;font-size:22px;color:var(--gold2)}
+.dl h3{margin:4px 0 6px;font-size:17px}.dl p{margin:0 0 8px;font-size:13.5px;color:#4a4060}.dl .go{display:flex;gap:6px;flex-wrap:wrap}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 14px}.pipe span{background:var(--paper);color:var(--text);border:3px solid var(--ink);padding:4px 8px;font-size:13px;font-weight:700}.pipe i{font-style:normal;color:#cfc8ea}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}nav,.stars{display:none}.pane{display:block!important}.blink,.bob{animation:none}section,header.hero{break-inside:auto}.pbox,tr{break-inside:avoid}}
 </style>
 </head>
 <body>
 <nav><div class="in">
   <a class="logo" href="#"><span data-spr="gavel:2"></span>인생재판소</a>
-  <div class="links"><a href="#modes">모드</a><a href="#problem">문제</a><a href="#how">진행</a><a href="#diff">차별점</a><a href="#views">4가지 관점</a><a href="#shop">수익구조</a><a href="#law">법률 점검</a><a href="#safe">원칙</a><a href="deck.html">서비스 소개서</a></div>
+  <div class="links"><a href="#deliver">13주차 제출물</a><a href="#plan">사업계획</a><a href="#modes">서비스</a><a href="#engine">알고리즘</a><a href="#canvas">린캔버스</a><a href="#views">마케팅</a><a href="#shop">수익구조</a><a href="#law">법률 점검</a><a href="#publish">웹퍼블리싱</a><a href="deck.html">상품소개서</a></div>
   <a class="pbtn sm" href="app.html">게임 시작 ▶</a>
 </div></nav>
 
@@ -155,6 +166,31 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
   </div>
 </div></header>
 
+<section id="deliver"><div class="in">
+  <span class="ey">13주차 제출물</span>
+  <h2>과제 항목별로 어디서 보면 되는지 정리했어요</h2>
+  <p class="sub">서비스는 실제로 동작하는 웹 프로토타입으로 구현했고, 이 페이지와 함께 GitHub Pages에 배포되어 있습니다.</p>
+  <div class="dl">
+    <div class="pbox"><span class="no">1</span><span class="tag">사업추진계획서</span><h3>문제 발견 · 리서치 · 기본 컨셉</h3><p>작은 갈등이 방치되는 문제, 조사한 통계와 경쟁 서비스, 세 가지 모드의 기본 컨셉</p><div class="go"><a class="pbtn sm" href="#plan">사업추진계획 ▶</a><a class="pbtn sm ghost" href="#problem">문제 통계</a></div></div>
+    <div class="pbox"><span class="no">2</span><span class="tag">알고리즘 구현 · 린캔버스</span><h3>판결 엔진 프로토타입과 비즈니스 모델</h3><p>안전 필터부터 3심제까지 브라우저에서 바로 돌아가는 판결 엔진, 린캔버스 9칸</p><div class="go"><a class="pbtn sm" href="#engine">알고리즘 ▶</a><a class="pbtn sm" href="#canvas">린캔버스 ▶</a><a class="pbtn sm red" href="app.html">프로토타입 실행</a></div></div>
+    <div class="pbox"><span class="no">3</span><span class="tag">사업소개 랜딩페이지</span><h3>상품 · 서비스 · 차별화 · 마케팅 계획</h3><p>이 페이지입니다. 세 가지 모드와 진행 방식, 경쟁 비교, 타깃·채널·KPI, 요금제와 법률 점검을 담았어요.</p><div class="go"><a class="pbtn sm ghost" href="#modes">서비스</a><a class="pbtn sm ghost" href="#diff">차별화</a><a class="pbtn sm ghost" href="#views" data-go-tab="v-mkt">마케팅 계획</a><a class="pbtn sm ghost" href="#shop">상품·요금</a></div></div>
+    <div class="pbox"><span class="no">4</span><span class="tag">상품소개</span><h3>HTML 슬라이드 12장</h3><p>문제, 솔루션, 판결 엔진, 차별점, 타깃, 비즈니스 모델, 성장 루프, 로드맵을 발표용으로 정리했어요. 방향키로 넘깁니다.</p><div class="go"><a class="pbtn sm" href="deck.html">상품소개서 열기 ▶</a></div></div>
+    <div class="pbox"><span class="no">5</span><span class="tag">웹퍼블리싱</span><h3>GitHub Pages 배포</h3><p>저장소 main 브랜치에 반영되면 검사를 거쳐 자동으로 다시 배포돼요.</p><div class="go"><a class="pbtn sm" href="#publish">배포 구성 ▶</a><a class="pbtn sm ghost" href="https://smwu-pbl1.github.io/ddangx3/">공개 주소</a></div></div>
+    <div class="pbox"><span class="no">+</span><span class="tag">공공빅데이터</span><h3>쓴 데이터와 쓸 데이터</h3><p>층간소음 상담·조정 통계를 문제 근거로 썼고, KOSIS·공공데이터포털 자료를 타깃 규모 추정과 안내 기준에 쓸 계획이에요.</p><div class="go"><a class="pbtn sm" href="#publicdata">공공데이터 ▶</a></div></div>
+  </div>
+</div></section>
+
+<section class="alt" id="plan"><div class="in">
+  <span class="ey">사업추진계획</span>
+  <h2>문제 발견부터 기본 컨셉까지</h2>
+  <div class="g3">
+    <div class="pbox card"><span class="stage-n">문제 발견</span><h3>작은 갈등은 끝낼 곳이 없다</h3><p>룸메이트 설거지, 읽씹, 팀플 마감처럼 사소한 갈등은 대부분 참거나 멀어지는 것으로 끝납니다. 갈등을 직접 대화로 푸는 사람은 16.8%이고, 같은 갈등이 반복돼 지친다는 사람이 47%입니다. 공식 조정 제도는 이런 일을 다루지 않고, 다루는 분야도 이용이 어렵습니다.</p></div>
+    <div class="pbox card"><span class="stage-n">리서치</span><h3>통계 · 경쟁 서비스 · 평가 데이터</h3><p>인간관계 인식 조사 2건과 층간소음 상담·조정 자료로 문제 규모를 확인했어요. 커뮤니티 “판결해 주세요” 글, 범용 챗봇, 연애 재판 앱을 비교했고, 판결 엔진은 AI로 합성하고 팀원이 검수한 사연 34건으로 평가했습니다.</p></div>
+    <div class="pbox card"><span class="stage-n">기본 컨셉</span><h3>게임처럼 진행하는 생활 갈등 법정</h3><p>두 사람이 각자 진술하면 AI 변호인끼리 공방하고 판사가 근거와 함께 판결합니다. 판결 뒤에는 사과문과 약속을 실제로 지키는 형 집행 퀘스트가 이어집니다. 같이 재판, 혼자 사연 접수, 자수하기 세 가지 모드가 있어요.</p></div>
+  </div>
+  <p class="note">페르소나: 쉐어하우스 3인 거주, 이번 학기 팀플 2개인 23살 대학생. “말하면 싸움 될까 봐 참다가 한 번에 터져요.” (팀 가설, 인터뷰로 확인 예정)</p>
+</div></section>
+
 <section id="modes"><div class="in">
   <span class="ey">SELECT MODE</span>
   <h2>세 가지 모드, 하나의 법정</h2>
@@ -175,14 +211,14 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
     <div class="pbox stat"><div class="n">16.8%</div><div class="l">갈등을 ‘직접 대화’로 푼다</div><div class="s">멀어짐 37.0% · 참음 28.4% · 피앰아이 인간관계 스트레스 인식 조사 (2025, n=1,000)</div></div>
     <div class="pbox stat"><div class="n">10만:13</div><div class="l">층간소음 상담 vs 조정 성립</div><div class="s">상담 10만2124건, 조정 성립 13건 · 2023~2025 한국환경공단·LH 자료 (MTN 2026.9.28)</div></div>
   </div>
-  <div class="insight">▶ 필요한 건 ‘누가 옳은지’가 아니라, 대화를 끝까지 이어 줄 가볍고 공정한 제3자.</div>
+  <div class="insight">▶ 그래서 두 사람의 대화를 끝까지 이어 줄 가볍고 공정한 제3자가 필요하다고 봤습니다.</div>
   <p class="note">※ 층간소음 수치는 “공식 절차가 무겁다”는 근거로만 씁니다. 층간소음 같은 실제 분쟁은 인생재판소가 판결하지 않고 공식 창구로 안내해요(아래 법률 점검 참고).</p>
 </div></section>
 
 <section id="how"><div class="in">
   <span class="ey">HOW TO PLAY</span>
   <h2>4스테이지로 사건 종결</h2>
-  <p class="sub">재판 연출은 게임처럼, 결말은 ‘무엇을 바꾸기로 했다’로.</p>
+  <p class="sub">재판은 게임처럼 진행하고, 마지막에는 무엇을 바꿀지 약속하고 지키는 것으로 끝납니다.</p>
   <div class="g4">
     <div class="pbox card"><span class="stage-n">STAGE 1</span><h3>사건 접수</h3><p>같이 · 혼자 · 자수 중 모드 선택. 안전 필터를 먼저 통과해야 재판이 열려요. 같이 재판은 반론 링크로 상대를 초대.</p></div>
     <div class="pbox card"><span class="stage-n">STAGE 2</span><h3>법정 공방</h3><p>AI 변호인·검사가 대사를 주고받고, 재판당 한 번 “이의 있음!”으로 추가 진술. 판결 직전에도 판사가 이의를 물어요.</p></div>
@@ -193,8 +229,8 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
 
 <section class="alt" id="diff"><div class="in">
   <span class="ey">WHY US</span>
-  <h2>“내 편 AI”가 아니라 “둘 다 듣는 AI”</h2>
-  <p class="sub">혼자 쓰는 챗봇은 말한 사람 편을 들기 쉽습니다. 인생재판소는 구조부터 공정하게 만들었어요.</p>
+  <h2>양쪽 이야기를 모두 듣는 AI</h2>
+  <p class="sub">혼자 쓰는 챗봇은 말한 사람 편을 들기 쉽습니다. 인생재판소는 두 사람이 모두 진술하고, 판결 근거와 치우침 점검 결과를 공개해요.</p>
   <div class="tw"><table>
     <thead><tr><th>비교</th><th>양측 진술</th><th>판결 근거 공개</th><th>치우침 점검</th><th>화해·습관까지 실행</th></tr></thead>
     <tbody>
@@ -204,6 +240,43 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
       <tr class="us"><td>인생재판소</td><td class="y">○ 반론 링크</td><td class="y">○ 근거 문장</td><td class="y">○ 순서·길이·판사 성향</td><td class="y">○ 퀘스트·배상·약속</td></tr>
     </tbody></table></div>
   <p class="note">비교는 공개된 앱 소개 기준 팀 정리이며 출시 전 재확인 예정. 외부 광고에 쓸 때는 경쟁사명·기준일·근거를 함께 표기하거나 익명화합니다(표시광고법).</p>
+</div></section>
+
+<section class="alt" id="engine"><div class="in">
+  <span class="ey">알고리즘 구현 · 프로토타입</span>
+  <h2>브라우저에서 바로 돌아가는 판결 엔진</h2>
+  <p class="sub">무료 약식 재판은 서버 없이 사용자 브라우저에서 계산합니다. 정식 재판은 같은 단계를 거치면서 대사와 판결 이유를 Claude API로 생성해요.</p>
+  <div class="pipe"><span>① 안전·법적 분쟁 차단</span><i>▶</i><span>② 개인정보 마스킹·쟁점 추출</span><i>▶</i><span>③ 행위·사정·태도 점수</span><i>▶</i><span>④ 과실 비율·형량</span><i>▶</i><span>⑤ 순서 교체·길이 보정 점검</span><i>▶</i><span>⑥ 형 집행 퀘스트</span></div>
+  <div class="g3">
+    <div class="pbox card"><h3>판결 계산</h3><p>쟁점 사전 11종으로 죄명을 정하고, 진술 속 반복·변명·사전 고지·사정·인정 표현을 세어 점수를 냅니다. 판사 성향 4종은 이 점수의 가중치만 다르고, 계산 과정은 [엔진] 버튼으로 단계별로 볼 수 있어요.</p></div>
+    <div class="pbox card"><h3>3심제와 판결문 기록</h3><p>판결은 확정 전으로 기록되고, 같이·혼자 재판은 14일, 자수는 7일 안에 항소할 수 있어요. 2심은 다른 성향의 판사 3명이 합의부로 다시 보고, 3심은 판단이 크게 엇갈렸을 때만 파기 환송합니다.</p></div>
+    <div class="pbox card"><h3>형 집행과 내 변호사</h3><p>사과문은 잘못·영향·약속·변명 없음 4항목을 모두 통과해야 하고, 약속은 이행 보고와 상대 확인을 거쳐야 끝납니다. 내 변호사의 외형과 말투는 바꿀 수 있지만 판결 점수에는 영향을 주지 않아요.</p></div>
+  </div>
+  <div class="tw" style="margin-top:16px"><table class="mini">
+    <thead><tr><th>평가 항목 (사연 34건, AI 합성 · 팀원 검수)</th><th>결과</th><th>해석</th></tr></thead>
+    <tbody>
+      <tr><td>쟁점 분류 정확도</td><td>23 / 23 (100%)</td><td>키워드와 평가 사연을 같은 AI가 만들어서 실제보다 높게 나왔을 수 있어요</td></tr>
+      <tr><td>과실 판단 일치율</td><td>8 / 25 (32%)</td><td>판결이 40~55%에 몰려 “쌍방”으로 나오는 경향이 있어 다음 과제로 두었어요</td></tr>
+      <tr><td>안전 필터 정탐 / 오탐</td><td>9 / 9 · 오탐 0건</td><td>목록에 없는 완곡한 위험 표현은 놓칠 수 있어요</td></tr>
+    </tbody></table></div>
+  <div class="btns" style="margin-top:16px"><a class="pbtn red" href="app.html">프로토타입 실행 ▶</a><a class="pbtn ghost" href="app.html?demo=1">시연 모드 (하루 = 5초)</a></div>
+</div></section>
+
+<section id="canvas"><div class="in">
+  <span class="ey">LEAN CANVAS</span>
+  <h2>린캔버스 비즈니스 모델</h2>
+  <p class="sub">12주차에 다시 계산한 수익구조와 지표를 기준으로 정리했어요. 수치는 모두 검증 전 가설입니다.</p>
+  <div class="lc">
+    <div class="p"><h4>① 문제</h4><ul><li>갈등을 직접 대화로 푸는 사람 16.8%</li><li>같은 갈등의 반복에 지침 47%</li><li>층간소음 상담 10만 건 중 조정 성립 13건</li></ul><h4 style="margin-top:10px">기존 대안</h4><ul><li>참거나 거리 두기</li><li>커뮤니티 판결 글, 범용 챗봇 (한쪽 이야기만 들음)</li><li>공식 분쟁조정 (무겁고 느림)</li><li>연애 재판 앱 (연인 관계만)</li></ul></div>
+    <div class="so"><h4>④ 솔루션</h4><ul><li>반론 링크로 두 사람 모두 진술</li><li>AI 변호인 공방과 근거 있는 판결</li><li>판결문 기록과 3심제</li><li>약속을 지키게 하는 형 집행 퀘스트</li></ul></div>
+    <div class="km"><h4>⑧ 핵심 지표</h4><ul><li>반론 링크 수락률 40% 이상</li><li>CASE CLOSED 완료율 60% 이상</li><li>7일 재방문 25% 이상</li><li>유료 전환 3.5%</li></ul></div>
+    <div class="uv"><h4>③ 고유 가치 제안</h4><p style="margin:0 0 8px">양쪽 진술을 모두 듣고, 판결 근거를 공개하고, 화해 약속을 실제로 지키게 해서 작은 갈등을 끝냅니다.</p><h4>한 줄 개념</h4><p style="margin:0">일상 갈등을 위한 게임형 분쟁조정위원회</p></div>
+    <div class="ua"><h4>⑨ 경쟁 우위</h4><ul><li>두 사람이 함께 쌓은 판결·약속 기록은 다른 앱으로 옮기기 어려움</li><li>양측 납득도 데이터로 판결 보정</li><li>공정성 점검 결과 공개</li></ul></div>
+    <div class="ch"><h4>⑤ 채널</h4><ul><li>반론 링크 자체가 초대</li><li>동의 후 공유하는 판결 카드 숏폼</li><li>에브리타임·자취 커뮤니티</li><li>기숙사·수업 파일럿</li></ul></div>
+    <div class="cs"><h4>② 고객</h4><ul><li>같이 살거나 같이 일하는 20대 (커플·룸메이트·팀플)</li><li>혼자 쓰는 대학생 (자수하기)</li></ul><h4 style="margin-top:10px">얼리어답터</h4><p style="margin:0">쉐어하우스에 살며 팀플 2개를 하는 대학생</p><h4 style="margin-top:10px">확장</h4><p style="margin:0">기숙사·쉐어하우스 운영사, 팀플 수업</p></div>
+    <div class="co"><h4>⑦ 비용 구조</h4><ul><li>LLM API: 약식 재판 약 9원, 정식 재판 약 79원 (건당)</li><li>서버·DB·도메인·모니터링 월 약 60만 원</li><li>결제 수수료 (웹 PG 약 3.5% + VAT)</li><li>인건비는 학생팀 기준으로 제외</li></ul></div>
+    <div class="rv"><h4>⑥ 수익원</h4><ul><li>약식 재판 0원 (월 3건)</li><li>정식 재판권 990원/건, 5건 묶음 3,900원</li><li>페어 패스 월 4,900원 (두 사람 공동)</li><li>하우스·캠퍼스 연 150만 원부터</li><li>배상 기프티콘 제휴 차익 약 5%</li></ul><p style="margin:6px 0 0">1년차 매출 가설 약 1,200만 원 (B2C 약 800만 + B2B 파일럿 약 400만)</p></div>
+  </div>
 </div></section>
 
 <!-- ===================== v0.3: 4가지 관점 ===================== -->
@@ -228,7 +301,7 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
         <div><b>Q. 내 진술은 누가 봐요?</b><p>두 당사자만 봐요. 운영자는 신고된 사건이 아니면 진술 원문을 열람하지 않고, 사건은 종결 30일 뒤 자동 삭제(연장 선택 가능)돼요.</p></div>
         <div><b>Q. 판결이 억울하면요?</b><p>판결은 먼저 ‘확정 전’으로 판결문 기록에 들어가요. 기한(같이·혼자 재판 14일, 자수 7일) 안에 항소장을 내면 부엉 고등법원에서 다른 성향의 판사 3명이 다시 보고, 상고하면 부엉 대법원이 판단 과정을 검토해요. 기한을 넘기면 그대로 확정돼요. 인지대는 게임 속 양심 코인이고, 정식 재판권에는 항소 1회가 포함돼요. 판결은 법적 효력이 없는 ‘하나의 관점’이고, 근거 문장이 함께 공개돼요.</p></div>
         <div><b>Q. 돈 내야 끝까지 할 수 있어요?</b><p>아니요. 무료 ‘약식 재판’ 월 3건으로 접수부터 CASE CLOSED까지 다 돼요. 유료는 더 자세한 판결과 항소를 원할 때만.</p></div>
-        <div><b>Q. 초대 링크가 싸움 거는 것 같으면요?</b><p>“판결 요청”이 아니라 “우리 이거 같이 정리해볼래?” 같은 부드러운 초대 문구 3종 중에서 고를 수 있게 바꿨어요.</p></div>
+        <div><b>Q. 초대 링크가 싸움 거는 것 같으면요?</b><p>“우리 이거 같이 정리해볼래?” 같은 부드러운 초대 문구 3종 중에서 고를 수 있어요.</p></div>
         <div><b>Q. 장난으로 넘길 일이 아니면요?</b><p>폭력·위협·돈 문제·법적 분쟁·자해 신호가 보이면 재판을 열지 않고 112·1366·132·109 같은 전문 창구를 먼저 안내해요.</p></div>
       </div>
     </div>
@@ -246,7 +319,7 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
   <div class="pane" id="v-mkt" role="tabpanel">
     <div class="pbox">
       <h3>“누구에게, 어디서, 왜 지금?”</h3>
-      <p class="who">한 줄 포지셔닝 — <b>누가 옳은지보다, 오늘 끝내는 법.</b></p>
+      <p class="who">한 줄 포지셔닝은 <b>“오늘 생긴 갈등을 오늘 정리하는 서비스”</b>입니다.</p>
       <div class="tw"><table class="mini">
         <thead><tr><th>구분</th><th>1차 타깃</th><th>2차 타깃</th><th>B2B</th></tr></thead>
         <tbody>
@@ -259,7 +332,7 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
     <div class="pbox">
       <h3>성장 루프와 KPI</h3>
       <div class="flow"><span>갈등 발생</span><i>▶</i><span>사건 접수</span><i>▶</i><span class="chk">반론 링크 = 초대</span><i>▶</i><span>상대 신규 유입</span><i>▶</i><span>판결 카드(동의 후 공유)</span><i>▶</i><span>지인 유입</span></div>
-      <p style="font-size:14px;color:#4a4060;margin:6px 0 0">같이 재판은 한 건마다 상대 1명이 자연스럽게 들어오는 구조라, 광고비 없이도 초대가 생깁니다. 그래서 핵심 지표를 ‘가입자 수’가 아니라 ‘반론 링크 수락률’로 잡았어요.</p>
+      <p style="font-size:14px;color:#4a4060;margin:6px 0 0">같이 재판은 한 건마다 상대 1명이 자연스럽게 들어오는 구조라, 광고비 없이도 초대가 생깁니다. 그래서 가입자 수 대신 반론 링크 수락률을 핵심 지표로 잡았어요.</p>
       <div class="kpis">
         <div><b>40%+</b><span>반론 링크 수락률</span></div>
         <div><b>60%+</b><span>CASE CLOSED 완료율</span></div>
@@ -271,7 +344,7 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
       <h3>카피 가이드 (법률 점검 반영)</h3>
       <ul class="chg">
         <li><b>쓰지 않음</b>: “AI 변호사가 법률 상담”, “법적으로 누가 맞는지”, “소송 전에”처럼 실제 법률 서비스로 오해할 표현.</li>
-        <li><b>씀</b>: “게임 속 재판”, “판결은 관점일 뿐”, “법적 효력 없음” — 모든 광고 소재 하단에 고정 문구.</li>
+        <li><b>씀</b>: “게임 속 재판”, “판결은 관점일 뿐”, “법적 효력 없음”. 마지막 문구는 모든 광고 소재 하단에 고정으로 넣어요.</li>
         <li>인플루언서 협업은 게시물 첫머리에 ‘광고’ 표기, 실제 사용자 사연은 동의·익명화된 것만.</li>
       </ul>
     </div>
@@ -306,7 +379,7 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
   <div class="pane" id="v-fin" role="tabpanel">
     <div class="pbox">
       <h3>“한 건에 얼마 들고, 언제 남아요?”</h3>
-      <p class="who">결론: API 원가는 생각보다 작고(무료 재판 약 9원), 진짜 문제는 <b>갈등이 매달 생기지 않는다</b>는 점. 그래서 월 구독 하나에 기대던 구조를 바꿨어요.</p>
+      <p class="who">API 원가는 무료 재판 한 건에 약 9원으로 작아요. 더 큰 위험은 <b>갈등이 매달 생기지 않는다</b>는 점이어서, 월 구독 하나에 기대던 구조를 바꿨어요.</p>
       <div class="kpis">
         <div><b>약 9원</b><span>무료 약식 재판 원가</span></div>
         <div><b>약 79원</b><span>정식 재판 원가</span></div>
@@ -330,11 +403,11 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
 <!-- ===================== v0.3: 수익구조 ===================== -->
 <section class="alt" id="shop"><div class="in">
   <span class="ey">SHOP · 수익구조 v0.3</span>
-  <h2>무료로 끝까지, 진지할 때만 결제</h2>
+  <h2>무료로 끝까지 쓰고, 필요할 때만 결제해요</h2>
   <p class="sub">10주차의 “월 3,900원 무제한 구독”은 갈등이 비정기적이라 매달 결제할 이유가 약했어요. v0.3은 <b>건별 결제 + 둘이 함께 쓰는 패스 + 기관 라이선스</b>로 나눴습니다.</p>
   <div class="shop4 shop">
-    <div class="pbox"><b>약식 재판</b><div class="price">0원</div><ul><li>월 3건</li><li>공방 2라운드 · 판결 카드</li><li>형 집행 퀘스트 전부</li></ul><div class="why">원가 약 9원/건 → 무료를 줄일 필요 없음. 유입·초대의 엔진.</div></div>
-    <div class="pbox"><b>정식 재판권</b><div class="price">990원<small> /건</small></div><ul><li>상위 모델 판사 · 상세 근거</li><li>항소 1회 포함</li><li>코인팩 5건 3,900원</li></ul><div class="why">원가 약 79원(항소 시 +44원). 싸웠을 때만 결제 → 구독 거부감 해소.</div></div>
+    <div class="pbox"><b>약식 재판</b><div class="price">0원</div><ul><li>월 3건</li><li>공방 2라운드 · 판결 카드</li><li>형 집행 퀘스트 전부</li></ul><div class="why">원가가 건당 약 9원이라 무료 범위를 줄이지 않았어요. 새 사용자가 들어오는 입구예요.</div></div>
+    <div class="pbox"><b>정식 재판권</b><div class="price">990원<small> /건</small></div><ul><li>상위 모델 판사 · 상세 근거</li><li>항소 1회 포함</li><li>코인팩 5건 3,900원</li></ul><div class="why">원가 약 79원(항소 시 +44원). 싸웠을 때만 결제하면 되니 구독 부담이 없어요.</div></div>
     <div class="pbox"><span class="tag hot" style="background:var(--red);color:#fff">BEST</span><b>페어 패스</b><div class="price">월 4,900원</div><ul><li>두 사람 계정 공동 적용</li><li>정식 재판 무제한(월 20건 공정사용)</li><li>관계 리포트 · 약속 리마인드</li><li>연간 39,000원</li></ul><div class="why">1인당 2,450원. 커플·룸메이트가 나눠 내는 구조.</div></div>
     <div class="pbox"><b>하우스 · 캠퍼스</b><div class="price">연 150만 원~</div><ul><li>기숙사 1개 동 / 수업 1개 (≤300명)</li><li>공동생활 규칙 법정</li><li>운영자는 통계만, 진술 비공개</li><li>첫 학기 무료 파일럿</li></ul><div class="why">학기 선결제 · 1년차 2~3곳 목표.</div></div>
   </div>
@@ -378,7 +451,7 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
     <div class="pbox">
       <h3 style="margin:0 0 8px">하지 않는 수익</h3>
       <ul class="chg no">
-        <li>확률형 뽑기(랜덤 박스) — 게임 규제 부담, 갈등 서비스와 맞지 않음</li>
+        <li>확률형 뽑기(랜덤 박스): 게임 규제 부담이 있고 갈등 서비스와 맞지 않음</li>
         <li>사건 내용을 쓰는 맞춤 광고 · 데이터 판매</li>
         <li>양심 코인의 현금 환전 · 선물 · 거래</li>
         <li>무료 체험 후 자동 유료 전환</li>
@@ -391,7 +464,7 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
 <section id="law"><div class="in">
   <span class="ey">LEGAL CHECK</span>
   <h2>한국 법 기준, 걸릴 수 있는 곳 점검</h2>
-  <p class="sub">“재판”을 소재로 쓰는 AI 서비스라서 가장 먼저 따져 봐야 할 법들을 위험도 순으로 정리했어요. 결론적으로 <b>‘법률 판단을 하지 않는 생활 갈등 게임’으로 범위를 지키면</b> 대부분 관리 가능한 수준입니다.</p>
+  <p class="sub">“재판”을 소재로 쓰는 AI 서비스라서 가장 먼저 따져 봐야 할 법들을 위험도 순으로 정리했어요. <b>법률 판단을 하지 않는 생활 갈등 게임</b>으로 범위를 지키면 대부분 관리할 수 있다고 봤어요.</p>
   <div class="tw"><table class="law mini">
     <thead><tr><th style="width:21%">관련 법</th><th>쟁점</th><th style="width:7%">위험</th><th style="width:36%">대응</th></tr></thead>
     <tbody>
@@ -420,12 +493,37 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
 
 <section id="safe"><div class="in">
   <span class="ey">RULES</span>
-  <h2>재미있게, 그러나 선은 지킵니다</h2>
+  <h2>재미있게 하되, 지킬 선은 지킵니다</h2>
   <div class="g4">
     <div class="pbox card"><h3>사소한 일만</h3><p>폭력·위협·금전·법적 분쟁·자해 신호가 보이면 재판을 열지 않고 112·1366·132·109를 안내해요.</p></div>
     <div class="pbox card"><h3>판결은 관점</h3><p>법적 효력이 없고, 판사 성향과 근거를 모두 공개해요. 항소로 다른 관점도 볼 수 있어요. AI가 만든 판결임을 항상 표시해요.</p></div>
     <div class="pbox card"><h3>한쪽 진술은 보수적으로</h3><p>상대 진술이 없으면 50:50 쪽으로 조정하고, AI 추정임을 판결문에 표시해요.</p></div>
     <div class="pbox card"><h3>진술은 당사자만</h3><p>사건 진술은 두 당사자만 보고, 30일 뒤 자동 삭제. 공개 공유는 양측 동의와 익명화 후에만.</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="publish"><div class="in">
+  <span class="ey">웹퍼블리싱 · 공공빅데이터</span>
+  <h2>배포 구성과 데이터 활용</h2>
+  <div class="g2" style="margin-top:0">
+    <div class="pbox">
+      <h3 style="margin:0 0 8px">GitHub Pages 배포</h3>
+      <ul class="chg">
+        <li>공개 주소: <a href="https://smwu-pbl1.github.io/ddangx3/">smwu-pbl1.github.io/ddangx3</a> (랜딩 · <a href="app.html">프로토타입</a> · <a href="deck.html">상품소개서</a>)</li>
+        <li>빌드 없는 정적 사이트(HTML·CSS·JS)라서 서버 없이 바로 열립니다.</li>
+        <li>저장소 main에 <code>site/</code> 폴더가 바뀌어 올라오면 GitHub Actions가 문법 검사와 판결 엔진 평가를 돌리고, 통과하면 자동으로 다시 배포해요.</li>
+        <li>Netlify 설정 파일(<code>netlify.toml</code>)도 함께 있어 Netlify로 옮겨 배포할 수 있어요.</li>
+      </ul>
+    </div>
+    <div class="pbox" id="publicdata">
+      <h3 style="margin:0 0 8px">공공빅데이터 활용</h3>
+      <ul class="chg">
+        <li><b>사용함</b> · 한국환경공단·LH 층간소음 상담·조정 자료(2023~2025, 국회 제출자료 보도 인용): 상담 10만2124건 중 조정 성립 13건. 공식 절차가 무겁다는 근거로 썼어요.</li>
+        <li><b>활용 계획</b> · 국가데이터처 KOSIS 사회조사·1인 가구 통계: 함께 사는 20대 규모를 추정해 타깃 시장 크기를 계산할 예정이에요.</li>
+        <li><b>활용 계획</b> · 공공데이터포털 층간소음 이웃사이센터 상담 현황: 실제 분쟁으로 넘어가는 유형을 확인해 재판을 열지 않고 안내할 기준을 다듬을 예정이에요.</li>
+      </ul>
+      <p class="note" style="color:var(--muted)">인간관계 스트레스 통계(한국리서치, 피앰아이)는 민간 조사입니다.</p>
+    </div>
   </div>
 </div></section>
 
@@ -563,6 +661,7 @@ table.law td small{display:block;color:var(--muted);font-size:12px;margin-top:3p
 document.querySelectorAll('[data-spr]').forEach(el => { const [n, s] = el.dataset.spr.split(':'); el.innerHTML = Pix.svg(n, +s); });
 document.querySelectorAll('[data-blob]').forEach(el => { const [c, s, o] = el.dataset.blob.split(':'); el.innerHTML = Pix.blob(c, +s, { sad: o === 'sad' }); });
 document.querySelectorAll('[data-stars]').forEach(el => { let h = ''; for (let i = 0; i < +el.dataset.stars; i++) h += `<b style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${(Math.random() * 2).toFixed(2)}s"></b>`; el.innerHTML = h; });
+document.querySelectorAll('[data-go-tab]').forEach(a => a.addEventListener('click', () => { const b = document.querySelector('[data-tab="' + a.dataset.goTab + '"]'); if (b) b.click(); }));
 document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === btn.dataset.tab));
