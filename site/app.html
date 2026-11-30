@@ -221,7 +221,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-siz
     <div class="pbox">
       <div class="note hidden" id="inviteNote" style="display:none;margin-bottom:10px"></div>
       <div id="inDesc" style="font-size:14px"></div>
-      <p class="sm" style="font-size:12px;color:var(--muted);margin:6px 0 0">실명 대신 별칭을 써 주세요. 전화번호·이메일·학교명·학번은 재판 전에 자동으로 ●●●로 가려요. 진술은 이 기기 메모리에서만 쓰이고 저장되지 않아요. 폭력·위협·금전·법적 분쟁은 재판을 열지 않아요.</p>
+      <p class="sm" style="font-size:12px;color:var(--muted);margin:6px 0 0">실명 대신 별칭을 써 주세요. 전화번호·이메일·학교명·학번은 재판 전에 자동으로 ●●●로 가려요. 진술은 판결이 확정될 때까지만 이 기기에 저장되고, 확정되면 지워져요. 폭력·위협·금전·법적 분쟁은 재판을 열지 않아요.</p>
       <div class="chips" id="presets"></div>
       <div id="formCivil">
         <div class="row" style="margin-bottom:10px"><label class="sm" for="rel">관계</label><select id="rel" class="pinput" style="width:auto"><option>연인</option><option>친구</option><option>룸메이트</option><option>팀플</option><option>가족</option><option>기타</option></select></div>
@@ -289,11 +289,10 @@ footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-siz
   <section class="screen" id="verdict">
     <div class="pbox dark slam"><div class="gv" id="bigGavel"></div><div class="boom" id="boom"></div><div class="result" id="resultTxt"></div><div id="resultSub" style="font-size:15px"></div></div>
     <article class="doc" id="doc"></article>
-    <div class="row" style="margin-top:12px;justify-content:space-between">
-      <div class="row"><button class="pbtn dark" id="btnAppeal">항소 (다른 판사)</button><select class="pinput" id="appealJudge" style="width:auto"></select></div>
+    <div class="pbox" id="docStatus" style="margin-top:12px;font-size:14px"></div>
+    <div class="row" style="margin-top:12px;justify-content:flex-end">
       <div class="row"><button class="pbtn ghost" id="btnCard">판결 카드 저장</button><button class="pbtn red" id="btnExec">형 집행 퀘스트 ▶</button></div>
     </div>
-    <div class="pbox" id="appealBox" style="display:none;margin-top:12px"></div>
   </section>
 
   <!-- 퀘스트 -->
@@ -317,12 +316,15 @@ footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-siz
     <div class="pbox">
       <div class="row" id="recStats" style="gap:18px;font-weight:700"></div>
       <h4 style="margin:14px 0 6px">칭호</h4><div class="badges" id="recBadges"></div>
-      <h4 style="margin:14px 0 6px">사건 기록</h4><div style="overflow-x:auto"><table class="rec" id="recTable"></table></div>
+      <h4 style="margin:14px 0 6px">판결문 기록 <span class="tag" id="demoTag" style="display:none;background:var(--orange)">시연 모드 · 하루 = 5초</span></h4>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 6px">확정 전 판결은 기한 안에 불복장을 낼 수 있어요. 기한은 같이·혼자 재판 14일, 자수 7일이고 선고일은 세지 않아요. 기한을 하루라도 넘기면 그대로 확정되고, 진술은 확정과 함께 지워져요. 확정된 기록은 30일 뒤 자동 삭제돼요.</p>
+      <div style="overflow-x:auto"><table class="rec" id="docTable"></table></div>
+      <h4 style="margin:14px 0 6px">종결된 사건</h4><div style="overflow-x:auto"><table class="rec" id="recTable"></table></div>
       <div class="row" style="margin-top:12px;justify-content:space-between"><button class="pbtn ghost sm" id="recReset">기록 초기화</button><button class="pbtn" id="recBack">메뉴로 ▶</button></div>
     </div>
   </section>
 </div>
-<footer>모든 판결은 AI가 생성한 게임 속 판결이며 법적 효력이 없습니다. 재판·형량은 게임 용어입니다. · 인생재판소는 일상의 사소한 갈등·잘못을 다루는 엔터테인먼트·관계 중재 서비스이며, 법률·심리 상담을 대신하지 않습니다. · 진술은 이 기기 메모리에서만 쓰이고 저장되지 않습니다. · 픽셀 폰트: 갈무리(Galmuri, SIL OFL)</footer>
+<footer>모든 판결은 AI가 생성한 게임 속 판결이며 법적 효력이 없습니다. 재판·형량은 게임 용어입니다. · 인생재판소는 일상의 사소한 갈등·잘못을 다루는 엔터테인먼트·관계 중재 서비스이며, 법률·심리 상담을 대신하지 않습니다. · 진술은 판결이 확정될 때까지만 이 기기에 저장되고, 확정되면 지워집니다. · 픽셀 폰트: 갈무리(Galmuri, SIL OFL)</footer>
 
 <!-- 모달들 -->
 <div class="modal" id="mEngine"><div class="pbox"><div class="row" style="justify-content:space-between"><b>엔진 들여다보기</b><button class="pbtn sm ghost" data-close>닫기</button></div><div class="eng" id="engBody">재판을 시작하면 단계별 계산이 표시됩니다.</div></div></div>
@@ -343,7 +345,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-siz
   <ul style="font-size:14px;padding-left:18px;margin:8px 0">
     <li>인생재판소의 대사·죄명·판결은 <b>AI가 생성</b>합니다. 판결과 형량은 게임 용어이며 <b>법적 효력이 없어요</b>.</li>
     <li>폭력·위협·금전·법적 분쟁·자해 신호가 보이면 재판을 열지 않고 전문 창구를 안내해요.</li>
-    <li>진술은 이 기기 메모리에서만 쓰이고 저장되지 않아요. 실명 대신 별칭을 써 주세요.</li>
+    <li>진술은 판결이 확정될 때까지만 이 기기에 저장되고, 확정되면 지워져요. 실명 대신 별칭을 써 주세요.</li>
   </ul>
   <label style="font-size:14px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ageOk"> 만 16세 이상입니다</label>
   <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="pbtn" id="startOk" disabled>확인하고 시작 ▶</button></div>
@@ -360,6 +362,12 @@ footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-siz
   <label style="font-size:14px;display:flex;gap:8px;align-items:center;margin:6px 0"><input type="radio" name="cardMode" value="share"> 공유용 (익명화)</label>
   <label id="cardAgreeRow" style="font-size:14px;display:none;gap:8px;align-items:center;margin:6px 0 0 24px"><input type="checkbox" id="cardAgree"> 상대에게 공유 동의를 받았어요</label>
   <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="pbtn ghost" data-close>취소</button><button class="pbtn" id="cardGo">PNG 저장</button></div>
+</div></div>
+<div class="modal" id="mAppeal"><div class="pbox">
+  <b id="apTitle">항소장 제출</b>
+  <p style="font-size:13px;margin:6px 0" id="apDesc"></p>
+  <div id="apBody"></div>
+  <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="pbtn ghost" data-close>취소</button><button class="pbtn red" id="apGo">제출</button></div>
 </div></div>
 <div class="obj" id="objFx" style="display:none"><div class="bub">이의 있음!</div></div>
 <div class="toast pbox" id="toast"></div>
@@ -1154,7 +1162,7 @@ $('#objGo').onclick = () => {
 };
 
 // ---------- 판결 ----------
-$('#btnVerdict').onclick = () => { show('verdict'); slam(); };
+$('#btnVerdict').onclick = () => { recordVerdict(st.r); show('verdict'); slam(); renderDocStatus(); };
 function slam() {
   const r = st.r; $('#bigGavel').innerHTML = X.svg('gavel', 10); $('#resultTxt').className = 'result'; $('#resultTxt').textContent = ''; $('#resultSub').textContent = ''; $('#boom').textContent = ''; renderDoc();
   let n = 0; const hit = () => { const g = $('#bigGavel'); g.classList.remove('hit'); g.offsetHeight; g.classList.add('hit'); sfx.gavel(); $('#boom').textContent = '쾅! '.repeat(n + 1); $('.slam').classList.remove('shake'); $('.slam').offsetHeight; $('.slam').classList.add('shake'); n++;
@@ -1198,18 +1206,99 @@ function renderDoc() {
       <p style="font-size:12px;color:var(--muted);margin-top:14px">공정성 점검: 순서 교체 ${esc(r.check.swappedPA)}% · 길이 보정 전 ${r.check.rawPA}% / 후 ${r.ratio.pA}%${r.check.oneSided ? ' · 한쪽 진술이라 50:50 쪽으로 30% 조정 · 상대 입장은 AI 추정' : ''}<br>${AI_MARK}<br>본 판결은 재미와 관계 회복을 위한 게임 속 판결로 법적 효력이 없습니다.</p>`;
   }
 }
-Object.entries(E.JUDGES).forEach(([k, j]) => { const o = document.createElement('option'); o.value = k; o.textContent = j.name; $('#appealJudge').appendChild(o); });
-$('#appealJudge').value = 'mercy';
-$('#btnAppeal').onclick = () => {
-  const k = $('#appealJudge').value, r1 = st.first || st.r, r2 = evaluate(k); sfx.sel();
-  const crim = st.mode === 'crim', v = r => crim ? r.tier.name : `${r.ratio.pA}:${r.ratio.pB}`;
-  $('#appealBox').style.display = '';
-  $('#appealBox').innerHTML = `<b>항소심 비교</b><table class="rec" style="margin-top:8px"><tr><th>구분</th><th>재판부</th><th>${crim ? '선고' : '과실 비율'}</th></tr>
-    <tr><td>1심</td><td>${esc(r1.judge.name)}</td><td>${esc(v(r1))}</td></tr><tr><td>항소심</td><td>${esc(r2.judge.name)}</td><td><b>${esc(v(r2))}</b></td></tr></table>
-    <p style="font-size:13px">${esc(r2.judge.desc)}. 판사 성향(가중치)만 바꿨을 때 결과가 얼마나 달라지는지 보여 줘요 — 판결은 정답이 아니라 관점!</p>
-    <button class="pbtn sm" id="acceptAppeal">항소심 판결로 확정</button>`;
-  $('#acceptAppeal').onclick = () => { r2.script = st.r.script; st.r = r2; renderEngine(r2); $('#appealBox').style.display = 'none'; slam(); };
-};
+// ---------- 판결문 기록 · 불복 기한 (요청 9) ----------
+// 판결은 '확정 전'으로 기록 → 기한 안에 불복장을 내면 상급심, 기한을 넘기거나 상소를 포기하면 확정.
+const DEMO = /[?&]demo=1/.test(location.search);
+const DAY = DEMO ? 5000 : 86400000;
+const APPEAL_DAYS = { civil: 14, crim: 7 };   // 같이·혼자 재판 14일, 자수 7일 (게임 규칙)
+const KEEP_DAYS = 30;                         // 확정 30일 뒤 기록 자동 삭제
+const MAX_LEVEL = 2;                          // 8번(3심제)에서 3으로 올린다
+const courtName = l => ['', '1심', '항소심', '상고심'][l];
+save.docs = save.docs || [];
+const docOf = id => save.docs.find(d => d.id === id);
+const resultOf = r => r.mode === 'criminal' ? r.tier.name : `${r.ratio.pA}:${r.ratio.pB}`;
+// 기한: 선고일은 세지 않고 다음 날부터 n일째 되는 날 24:00까지. 시연 모드는 n × 5초
+function dueFrom(at, mode) {
+  const n = APPEAL_DAYS[mode === 'crim' ? 'crim' : 'civil'];
+  if (DEMO) return at + n * DAY;
+  const d = new Date(at); d.setHours(0, 0, 0, 0); return d.getTime() + (n + 1) * DAY - 1;
+}
+function leftText(d) {
+  const ms = d.due - Date.now();
+  if (DEMO) return `${Math.max(0, Math.ceil(ms / 1000))}초 남음 (시연: ${APPEAL_DAYS[d.mode === 'crim' ? 'crim' : 'civil']}일 = ${APPEAL_DAYS[d.mode === 'crim' ? 'crim' : 'civil'] * 5}초)`;
+  return `${new Date(d.due).toLocaleDateString('ko-KR')} 24:00까지 (D-${Math.max(0, Math.ceil(ms / DAY))})`;
+}
+function setDocResult(d, r, judgeLabel) {
+  const now = Date.now();
+  Object.assign(d, { crime: r.crime, result: resultOf(r), guilty: r.mode === 'criminal' ? r.guilty : null, judgeKey: r.judgeKey, judgeName: judgeLabel || r.judge.name, sentencedAt: now, due: dueFrom(now, d.mode) });
+  d.history = (d.history || []).filter(h => h.level < d.level); d.history.push({ level: d.level, judge: d.judgeName, result: d.result, at: now });
+}
+function recordVerdict(r) {
+  let d = docOf(st.caseNo);
+  if (!d) { d = { id: st.caseNo, mode: st.mode, at: Date.now(), level: 1, history: [], status: 'pending', input: JSON.parse(JSON.stringify(st.input)), llm: !!r.llm }; save.docs.unshift(d); save.docs = save.docs.slice(0, 50); }
+  if (d.status === 'pending' && d.level === 1) setDocResult(d, r);
+  persist(); return d;
+}
+function finalizeDoc(d, waived) {
+  if (d.status === 'final') return;
+  d.status = 'final'; d.finalAt = Date.now(); d.waived = !!waived; d.keepUntil = d.finalAt + KEEP_DAYS * DAY;
+  delete d.input; // 확정되면 진술 원문은 지운다
+  persist(); onDocFinal(d);
+}
+function onDocFinal(d) { if (d.id === st.caseNo) toast(`판결 확정: ${courtName(d.level)} ${d.result}`); }
+function tickDocs() {
+  const now = Date.now(); let changed = false;
+  save.docs.forEach(d => { if (d.status === 'pending' && now > d.due) { finalizeDoc(d, false); changed = true; } });
+  const before = save.docs.length; save.docs = save.docs.filter(d => !(d.status === 'final' && d.keepUntil < now));
+  if (changed || before !== save.docs.length) { persist(); hud(); }
+  const on = ($('.screen.on') || {}).id;
+  if (on === 'verdict') renderDocStatus(); else if (on === 'record' && changed) renderDocs();
+}
+function renderDocStatus() {
+  const d = docOf(st.caseNo); const box = $('#docStatus'); if (!d) { box.innerHTML = ''; return; }
+  if (d.status === 'final') { box.innerHTML = `<b>판결 확정</b> · ${esc(courtName(d.level))} 판결 <b>${esc(d.result)}</b>로 확정됐어요${d.waived ? ' (상소 포기)' : ''}. 진술은 지워졌고, 기록은 30일 뒤 자동 삭제돼요.`; return; }
+  const canUp = d.level < MAX_LEVEL, kind = d.level === 1 ? '항소' : '상고';
+  box.innerHTML = `<b>판결문 기록에 저장됨 · 확정 전</b> (${esc(courtName(d.level))})<br>`
+    + (canUp ? `${kind} 기한: ${esc(leftText(d))}. 기한을 넘기면 그대로 확정돼요.` : `더 올라갈 심급이 없어요. 기한이 지나면 확정돼요: ${esc(leftText(d))}`)
+    + `<div class="row" style="margin-top:8px">${canUp ? `<button class="pbtn dark sm" id="dsAppeal">판결문 기록에서 ${kind}하기</button>` : ''}<button class="pbtn ghost sm" id="dsWaive">상소 포기하고 지금 확정</button></div>`;
+  if ($('#dsAppeal')) $('#dsAppeal').onclick = () => openRecord();
+  $('#dsWaive').onclick = () => { finalizeDoc(d, true); renderDocStatus(); };
+}
+function renderDocs() {
+  const rows = save.docs.map(d => {
+    const mode = d.mode === 'crim' ? '자수' : d.mode === 'solo' ? '혼자' : '같이';
+    const stat = d.status === 'final' ? `확정${d.waived ? '(상소 포기)' : ''}<br><small>보관 ~${new Date(d.keepUntil).toLocaleDateString('ko-KR')}</small>` : `확정 전<br><small>${esc(leftText(d))}</small>`;
+    const kind = d.level === 1 ? '항소장' : '상고장';
+    const act = d.status === 'final'
+      ? `<button class="pbtn sm ghost" data-keep="${esc(d.id)}">30일 연장</button>`
+      : `${d.level < MAX_LEVEL ? `<button class="pbtn sm red" data-appeal="${esc(d.id)}">${kind} 제출</button> ` : ''}<button class="pbtn sm ghost" data-waive="${esc(d.id)}">상소 포기</button>`;
+    return `<tr><td>${esc(d.id)}<br><small>${mode}</small></td><td>${esc(d.crime)}</td><td>${esc(courtName(d.level))}<br><b>${esc(d.result)}</b></td><td>${stat}</td><td>${act}</td></tr>`;
+  }).join('');
+  $('#docTable').innerHTML = '<tr><th>사건</th><th>죄명</th><th>심급·결과</th><th>상태</th><th></th></tr>' + (rows || '<tr><td colspan="5">판결문이 아직 없어요.</td></tr>');
+  $$('[data-appeal]').forEach(b => b.onclick = () => openAppeal(docOf(b.dataset.appeal)));
+  $$('[data-waive]').forEach(b => b.onclick = () => { finalizeDoc(docOf(b.dataset.waive), true); renderDocs(); });
+  $$('[data-keep]').forEach(b => b.onclick = () => { const d = docOf(b.dataset.keep); d.keepUntil += KEEP_DAYS * DAY; persist(); renderDocs(); toast('보관 기간을 30일 늘렸어요'); });
+  $('#demoTag').style.display = DEMO ? '' : 'none';
+}
+// 불복장: 다른 성향의 판사에게 다시 판단 받기 (8번에서 합의부·대법원으로 바꾼다)
+function openAppeal(d) {
+  if (!d || d.status !== 'pending' || Date.now() > d.due) { tickDocs(); toast('기한이 지나 이미 확정된 판결이에요'); return; }
+  $('#apTitle').textContent = (d.level === 1 ? '항소장' : '상고장') + ' 제출 · ' + d.id;
+  $('#apDesc').textContent = `현재 ${courtName(d.level)} 판결: ${d.result} (${d.judgeName}). 다른 성향의 판사가 다시 판단해요. 판결은 정답이 아니라 관점이에요.`;
+  $('#apBody').innerHTML = `<label class="sm">재판부</label><select class="pinput" id="apJudge">${Object.entries(E.JUDGES).filter(([k]) => k !== d.judgeKey).map(([k, j]) => `<option value="${k}">${esc(j.name)} — ${esc(j.desc)}</option>`).join('')}</select>`;
+  $('#apGo').onclick = () => { $('#mAppeal').classList.remove('on'); appealDoc(d, $('#apJudge').value); };
+  $('#mAppeal').classList.add('on');
+}
+function appealDoc(d, judgeKey) {
+  const r = d.mode === 'crim' ? E.criminal(d.input, judgeKey) : E.judge(d.input, judgeKey);
+  if (r.blocked) { showBlock(r); return; }
+  d.level += 1; setDocResult(d, r); persist();
+  // 새 판결을 판결 화면으로 보여 준다
+  st.mode = d.mode; st.input = d.input; st.caseNo = d.id; st.r = r; renderEngine(r);
+  sfx.sel(); show('verdict'); slam(); renderDocStatus();
+}
+tickDocs(); setInterval(tickDocs, DEMO ? 1000 : 60000);
+if (DEMO) setTimeout(() => toast('시연 모드: 불복 기한의 하루 = 5초'), 600);
 
 // ---------- 판결 카드 PNG ----------
 $('#btnCard').onclick = () => { $('#cardAgree').checked = false; document.querySelector('input[name=cardMode][value=private]').checked = true; $('#cardAgreeRow').style.display = 'none'; $('#mCard').classList.add('on'); };
@@ -1330,12 +1419,13 @@ const BADGES = [
 function openRecord() {
   const s = save, crim = s.cases.filter(c => c.mode === 'crim');
   $('#recStats').innerHTML = `<span>Lv.${lvOf(s.exp)}</span><span>총 재판 ${s.cases.length}건</span><span>유죄 ${crim.filter(c => c.guilty).length}</span><span>무죄 ${crim.filter(c => c.guilty === false).length}</span><span>화해 성립 ${s.cases.filter(c => c.mode !== 'crim').length}</span><span>코인 ${s.coins}</span>`;
+  tickDocs(); renderDocs();
   $('#recBadges').innerHTML = BADGES.map(b => `<span class="badge2 ${b.ok(s) ? '' : 'off'}">${X.svg(b.ic, 3)}${esc(b.nm)}</span>`).join('');
   $('#recTable').innerHTML = '<tr><th>날짜</th><th>모드</th><th>죄명</th><th>결과</th></tr>' + (s.cases.map(c => `<tr><td>${esc(c.date)}</td><td>${c.mode === 'crim' ? '자수(형사)' : c.mode === 'solo' ? '혼자 사연' : '같이 재판'}</td><td>${esc(c.crime)}</td><td>${esc(c.result)}</td></tr>`).join('') || '<tr><td colspan="4">아직 기록이 없어요. 첫 사건을 접수해 보세요!</td></tr>');
   show('record');
 }
 $('#btnRecord').onclick = openRecord; $('#recBack').onclick = () => show('select');
-$('#recReset').onclick = () => { save = { exp: 0, coins: 30, cases: [], sound: save.sound }; persist(); hud(); openRecord(); };
+$('#recReset').onclick = () => { save = { exp: 0, coins: 30, cases: [], docs: [], sound: save.sound, consent: save.consent }; persist(); hud(); openRecord(); };
 $('#btnSound').onclick = () => { save.sound = !save.sound; persist(); hud(); };
 
 // ---------- 엔진 패널 ----------
