@@ -1,0 +1,44 @@
+# main에 site/가 바뀌어 올라오면 site/ 폴더만 gh-pages 브랜치로 내보낸다.
+# GitHub Pages 설정은 "Deploy from a branch → gh-pages / (root)" 그대로 둔다.
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check app scripts and engine eval
+        run: |
+          python3 - <<'EOF'
+          import re
+          s = open('site/app.html', encoding='utf-8').read()
+          for i, m in enumerate(re.findall(r'<script>([\s\S]*?)</script>', s)):
+              open(f'/tmp/app_{i}.js', 'w').write(m)
+          EOF
+          for f in /tmp/app_*.js; do node --check "$f"; done
+          node site/research/run_eval.js | grep -E "정확도|일치율|정탐 |오탐 "
+
+      - name: Push site/ to gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git subtree split --prefix site -b gh-pages-build
+          git push -f origin gh-pages-build:gh-pages
