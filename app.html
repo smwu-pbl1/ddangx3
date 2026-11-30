@@ -587,7 +587,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-siz
     const lName = heavier === 'A' ? B.name : heavier === 'B' ? A.name : null;
     const missions = [];
     if (heavier) {
-      if (sentence.level >= 1) missions.push({ who: hName, side: heavier, kind: '사과문', text: '인정 → 상대가 받은 영향 → 다음엔 어떻게 할지, 세 문장 사과문 쓰기 (AI 심사)' });
+      if (sentence.level >= 1) missions.push({ who: hName, side: heavier, kind: '사과문', text: '무엇을 잘못했나 → 상대가 받은 영향 → 언제·어떻게 할지 약속, 변명 없이 사과문 쓰기 (4항목 심사)' });
       missions.push({ who: hName, side: heavier, kind: '교화 미션', text: main.mission });
       if (sentence.level >= 1) missions.push({ who: hName, side: heavier, kind: '배상', text: sentence.level === 2 ? '디저트 세트 기프티콘 (12,000원 상당)' : '아메리카노 기프티콘 1잔 (4,500원 상당)' });
       missions.push({ who: lName, side: heavier === 'A' ? 'B' : 'A', kind: '수용', text: '사과를 듣고 "받아들일게" 또는 "아직 이 부분은 서운해" 중 하나를 솔직히 말하기' });
@@ -696,7 +696,7 @@ footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-siz
     if (tier.level === 1) missions.push({ kind: '잔소리', text: '판사님 잔소리 3줄 끝까지 듣기', type: 'nag', nag: NAG[main.id] || NAG.default });
     if (tier.level === 2) missions.push({ kind: '벌금', text: `양심 코인 ${coins}개 납부`, type: 'fine', coins });
     if (tier.level === 3) missions.push({ kind: '사회봉사', text: '법원 앞 쓰레기 8개를 15초 안에 줍기 (미니게임)', type: 'game' });
-    if (tier.level >= 4) missions.push({ kind: '반성문', text: '인정 → 영향 → 다음엔 어떻게 할지, 세 문장 반성문 (AI 심사)', type: 'apology' });
+    if (tier.level >= 4) missions.push({ kind: '반성문', text: '무엇을 잘못했나 → 영향 → 언제·어떻게 할지 약속, 변명 없이 반성문 쓰기 (4항목 심사)', type: 'apology' });
     if (tier.level >= 2) missions.push({ kind: '교화 미션', text: main.mission, type: 'check' });
     if (tier.level >= 4) missions.push({ kind: '자기 약속', text: `1주일 동안 지키기: “${main.clause}”`, type: 'check' });
     if (tier.level === 5) missions.push({ kind: '감옥 청소', text: '내 방(책상) 5분 정리하고 인증', type: 'check' });
@@ -1229,7 +1229,7 @@ function renderDoc() {
       <h3>주문</h3><p style="margin:4px 0;font-size:14px">과실 비율을 정한다. 형량: <b>${esc(r.sentence.name)}</b> — ${esc(r.sentence.desc)}</p>
       <div class="rbar"><div class="a" style="flex-basis:${r.ratio.pA}%">${esc(A)} ${r.ratio.pA}%</div><div class="b" style="flex-basis:${r.ratio.pB}%">${r.ratio.pB}% ${esc(B)}</div></div>
       <h3>이유</h3>${r.llm && r.llm.why ? `<p style="font-size:14px">${esc(r.llm.why)}</p>` : ''}${reasons}
-      <h3>화해 명령</h3>${r.missions.map(m => `<p style="margin:4px 0;font-size:14px">· <b>${esc(m.who)}</b> [${esc(m.kind)}] ${esc(m.text)}</p>`).join('')}
+      <h3>화해 명령</h3>${r.missions.map(m => `<p style="margin:4px 0;font-size:14px">· <b>${esc(m.who)}</b> [${esc(m.kind === '배상' ? '배상 (선택)' : m.kind)}] ${esc(m.text)}</p>`).join('')}
       <h3>관계 계약 제1조</h3><p style="margin:4px 0">“${esc(r.clause)}”</p>
       ${shaky(r) ? `<p style="font-size:13px;color:var(--red2);font-weight:700;margin-top:10px">⚠ 판단이 흔들린 사건: 진술 순서를 바꾸면 결과가 ${shaky(r)}%p 달라져서 두 판정의 평균을 썼어요.</p>` : ''}
       <p style="font-size:12px;color:var(--muted);margin-top:14px">공정성 점검: 순서 교체 ${esc(r.check.swappedPA)}% · 길이 보정 전 ${r.check.rawPA}% / 후 ${r.ratio.pA}%${r.check.oneSided ? ' · 한쪽 진술이라 50:50 쪽으로 30% 조정 · 상대 입장은 AI 추정' : ''}<br>${AI_MARK}<br>본 판결은 재미와 관계 회복을 위한 게임 속 판결로 법적 효력이 없습니다.</p>`;
