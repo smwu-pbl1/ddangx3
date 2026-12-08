@@ -170,6 +170,10 @@ table.rec th,table.rec td{border:3px solid var(--ink);padding:6px 8px;text-align
 /* 엔진 패널 */
 .eng{font-size:13px}.eng h4{margin:12px 0 4px;color:var(--red2)}.eng table{width:100%;border-collapse:collapse}.eng td,.eng th{border-bottom:2px dotted #c9b98f;padding:2px 4px;text-align:right}.eng td:first-child,.eng th:first-child{text-align:left}
 .eng code{background:#efe3c7;padding:1px 4px}
+.agebox{display:flex;gap:12px;align-items:center;width:100%;margin:6px 0 0;padding:12px 14px;border:var(--px) solid var(--ink);background:var(--paper);color:var(--text);font-weight:700;font-size:16px;cursor:pointer;clip-path:var(--cut);text-align:left}
+.agebox .bx{flex:0 0 auto;width:26px;height:26px;border:4px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:18px;line-height:1;color:#fff}
+.agebox.on{background:#d9f7ea}.agebox.on .bx{background:var(--mint2)}.agebox.on .bx::after{content:"✔"}
+.agebox.need{box-shadow:inset 0 0 0 3px var(--red)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;display:none}
 .toast.on{display:block;animation:fadein .2s steps(3)}
 footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-size:12px;text-align:center}
@@ -367,8 +371,9 @@ footer{max-width:1000px;margin:0 auto;padding:0 12px 30px;color:#8f88b8;font-siz
     <li>폭력·위협·금전·법적 분쟁·자해 신호가 보이면 재판을 열지 않고 전문 창구를 안내해요.</li>
     <li>진술은 판결이 확정될 때까지만 이 기기에 저장되고, 확정되면 지워져요. 실명 대신 별칭을 써 주세요.</li>
   </ul>
-  <label style="font-size:14px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ageOk"> 만 16세 이상입니다</label>
-  <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="pbtn" id="startOk" disabled>확인하고 시작 ▶</button></div>
+  <button type="button" class="agebox" id="ageOk" role="checkbox" aria-checked="false"><span class="bx"></span><span>만 16세 이상입니다 <small style="font-weight:400;color:var(--muted)">(눌러서 체크)</small></span></button>
+  <p id="ageMsg" style="display:none;color:var(--red2);font-weight:700;font-size:14px;margin:6px 0 0">▲ 위 칸을 눌러 만 16세 이상인지 체크해 주세요.</p>
+  <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="pbtn red" id="startOk">확인하고 시작 ▶</button></div>
 </div></div>
 <div class="modal" id="mSens"><div class="pbox">
   <b>민감한 내용이 있어요</b>
@@ -947,8 +952,12 @@ function start() {
   if (!save.consent) { $('#mStart').classList.add('on'); return; }
   sfx.ok(); show('select');
 }
-$('#ageOk').onchange = () => { $('#startOk').disabled = !$('#ageOk').checked; };
-$('#startOk').onclick = () => { save.consent = { at: Date.now(), age16: true }; persist(); $('#mStart').classList.remove('on'); start(); };
+const ageOn = () => $('#ageOk').classList.contains('on');
+$('#ageOk').onclick = () => { const v = !ageOn(); $('#ageOk').classList.toggle('on', v); $('#ageOk').setAttribute('aria-checked', String(v)); $('#ageOk').classList.remove('need'); $('#ageMsg').style.display = 'none'; sfx.sel(); };
+$('#startOk').onclick = () => {
+  if (!ageOn()) { const b = $('#ageOk'); b.classList.add('need'); b.classList.remove('shake'); b.offsetHeight; b.classList.add('shake'); $('#ageMsg').style.display = ''; sfx.bad(); b.focus(); return; }
+  save.consent = { at: Date.now(), age16: true }; persist(); $('#mStart').classList.remove('on'); start();
+};
 $('#press').onclick = e => { e.stopPropagation(); start(); }; $('#title').onclick = () => start();
 
 // ---------- 모드 선택 ----------
